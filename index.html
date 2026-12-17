@@ -3,6 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Avant le premier affichage. Sans JavaScript, l'atelier 2D reste utilisable.
+    document.documentElement.classList.add('atelier-loading');
+    const atelierTimeout = setTimeout(() => {
+      document.documentElement.classList.remove('atelier-loading');
+    }, 12000);
+  </script>
   <title>Clément Balcon — Du dessin à l'atelier</title>
   <meta name="description" content="L'établi de Clément Balcon. Sept projets de mécanique, de robotique et de développement, un parcours UTC / Safran et un cap : la mécanique de précision.">
   <meta property="og:type" content="website">
@@ -88,6 +95,24 @@
     .js .view { margin-bottom: 0; }
 
     /* ── Atelier ── */
+    /* Tant que la navigation n'a pas choisi la vue, masquer aussi le bandeau. */
+    html.atelier-loading:not(.js) body { background: #1c1712; visibility: hidden; }
+    .atelier-loading .atelier-scene-wrap,
+    .atelier-3d-active .atelier-scene { visibility: hidden; }
+    .atelier-loader { display: none; }
+    .atelier-loading .atelier-loader {
+      position: absolute; inset: 0; display: grid; place-content: center;
+      justify-items: center; gap: 16px; pointer-events: none;
+      font: 12px/1.5 var(--mono); color: var(--paper);
+    }
+    .atelier-loader::before {
+      content: ""; width: 26px; height: 26px; border-radius: 50%;
+      border: 2px solid rgba(188, 220, 197, .2); border-top-color: currentColor;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .atelier-loading .atelier-loader::before { animation: atelier-spin 1s linear infinite; }
+    }
+    @keyframes atelier-spin { to { transform: rotate(1turn); } }
     .atelier-intro { margin: 0 0 16px; color: var(--muted); font-size: 14px; max-width: 460px; }
     /* Hors plein écran, la boîte sombre de l'atelier tranchait trop fort sur le
        fond vert (retour de Clément : "on dirait une fenêtre étrangère collée
@@ -115,11 +140,7 @@
       background: rgba(188, 59, 32, .12);
       box-shadow: 0 0 0 3px rgba(188, 59, 32, .18);
     }
-    /* Établi 3D : ne remplace l'image que si le script confirme un chargement réussi
-       (WebGL dispo, souris fine, pas de mouvement réduit) — voir le script module.
-       Les hotspots restent réels et dans l'ordre de tabulation ; ils s'effacent au
-       clic souris (pointer-events: none) mais réapparaissent au focus clavier, donc
-       le clavier garde exactement le comportement 2D existant. */
+    /* En 3D, les liens des objets restent dans l'ordre de tabulation. */
     .atelier-3d-mount { position: absolute; inset: 0; z-index: 2; cursor: grab; }
     .atelier-3d-mount:active { cursor: grabbing; }
     .atelier-3d-mount canvas { display: block; width: 100%; height: 100%; }
@@ -134,6 +155,11 @@
       font: 11px var(--mono); color: rgba(255,255,255,.55); opacity: 0; transition: opacity .3s;
     }
     .atelier-3d-active .atelier-3d-hint { opacity: 1; }
+    @media (max-width: 800px) {
+      body.atelier-immersive .atelier-3d-hint {
+        inset: auto 0 80px; margin: 0; text-align: center;
+      }
+    }
     .hotspot-debug .atelier-hotspot { border-color: #0a7dff; background: rgba(10, 125, 255, .12); }
     .hotspot-debug .atelier-hotspot::after {
       content: attr(data-hotspot);
@@ -460,6 +486,7 @@
       <section class="view" id="atelier" aria-label="L'atelier — sept projets, deux accès directs">
         <p class="atelier-intro">Explorez l'atelier. Chaque objet raconte un projet.</p>
         <div class="atelier-stage">
+          <div class="atelier-loader" role="status">Chargement de l’atelier…</div>
           <button type="button" class="atelier-fullscreen-exit" id="atelier-fullscreen-exit" aria-label="Réduire l'atelier, afficher le menu">✕</button>
           <div class="atelier-scene-wrap atelier-scene--desktop">
             <img class="atelier-scene atelier-scene--desktop" src="assets/atelier/scene-desktop.webp" alt="L'atelier de Clément Balcon : établi, robot, poste de CAO, cric hydraulique, maquette de tour, tablette et carnet — chaque objet ouvre un projet" width="1600" height="900">
@@ -804,20 +831,21 @@
     // desktop ET tactile (OrbitControls gère le glisser/pincer nativement, le
     // raycasting marche pareil au tap qu'au clic — Pointer Events unifie les
     // deux). N'active le rendu 3D que si : pas de préférence "mouvement réduit"
-    // ET WebGL + le modèle chargent sans erreur. Dans tous les autres cas (JS
-    // coupé, mouvement réduit, échec réseau, WebGL indisponible) l'image
-    // existante reste affichée telle quelle — jamais retirée du DOM, seulement
-    // recouverte en cas de succès. Le mount est un enfant direct de
+    // ET WebGL + le modèle chargent sans erreur. Les images 2D restent dans
+    // le DOM pour préserver les dimensions de la scène et servir de repli.
+    // Le mount est un enfant direct de
     // .atelier-stage (pas d'un wrap en particulier) : on choisit ci-dessous le
     // wrap desktop ou mobile actuellement affiché, même repère que le CSS
     // (max-width: 740px).
+    const loading = () => document.documentElement.classList.contains('atelier-loading');
+    const mount = document.getElementById('atelier3d-mount');
+    let renderer;
     (async () => {
       const small = window.matchMedia('(max-width: 740px)');
       const wrap = document.querySelector(small.matches
         ? '.atelier-scene-wrap.atelier-scene--mobile'
         : '.atelier-scene-wrap.atelier-scene--desktop');
-      const mount = document.getElementById('atelier3d-mount');
-      if (!wrap || !mount) return;
+      if (!wrap || !mount || !loading()) return;
 
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reducedMotion) return;
@@ -830,13 +858,6 @@
       }
       if (!webglAvailable()) return;
 
-      // On va tenter le 3D : l'image n'a plus lieu d'être pendant le chargement
-      // (~1s), le fond sombre de la scène sert d'attente naturelle. Elle revient
-      // si jamais le chargement échoue plus bas (réseau, WebGL qui refuse in fine).
-      const img = wrap.querySelector('.atelier-scene');
-      if (img) img.style.visibility = 'hidden';
-      const restoreImage = () => { if (img) img.style.visibility = ''; };
-
       // Un seul lien réel par objet fait foi (data-hotspot="matra" → obj_matra dans
       // le modèle) — pas de carte séparée à maintenir en double.
       const anchors = {};
@@ -844,19 +865,15 @@
         anchors['obj_' + a.dataset.hotspot] = a;
       });
 
-      let THREE, OrbitControls, GLTFLoader;
-      try {
-        [THREE, { OrbitControls }, { GLTFLoader }] = await Promise.all([
-          import('three'),
-          import('three/addons/controls/OrbitControls.js'),
-          import('three/addons/loaders/GLTFLoader.js'),
-        ]);
-      } catch (err) { console.warn('Établi 3D : chargement de Three.js échoué', err); restoreImage(); return; }
-
-      let renderer;
-      try {
-        renderer = new THREE.WebGLRenderer({ antialias: true });
-      } catch (err) { console.warn('Établi 3D : contexte WebGL indisponible', err); restoreImage(); return; }
+      const [THREE, { OrbitControls }, { GLTFLoader }] = await Promise.all([
+        import('three'),
+        import('three/addons/controls/OrbitControls.js'),
+        import('three/addons/loaders/GLTFLoader.js'),
+      ]);
+      if (!loading()) return; // Le délai a expiré, conserver la vue 2D.
+      const gltf = await new GLTFLoader().loadAsync('assets/atelier3d/atelier_scene.glb');
+      if (!loading()) return;
+      renderer = new THREE.WebGLRenderer({ antialias: true });
 
       const scene = new THREE.Scene();
       const BG = 0x1c1712; // même brun que le fond de .atelier-stage : pas de coupure visible
@@ -915,31 +932,18 @@
         }
       }
 
-      const loader = new GLTFLoader();
-      let clickable;
-      try {
-        const gltf = await loader.loadAsync('assets/atelier3d/atelier_scene.glb');
-        scene.add(gltf.scene);
-        clickable = Object.keys(anchors).map(name => {
-          const root = gltf.scene.getObjectByName(name);
-          if (!root) return null;
-          const meshes = [];
-          root.traverse(n => { if (n.isMesh) meshes.push(n); });
-          return { name, root, meshes };
-        }).filter(Boolean);
-        if (!clickable.length) throw new Error('aucun objet obj_* trouvé dans le modèle');
-      } catch (err) {
-        console.warn('Établi 3D : chargement du modèle échoué, image rétablie', err);
-        renderer.dispose();
-        restoreImage();
-        return;
-      }
+      scene.add(gltf.scene);
+      const clickable = Object.keys(anchors).map(name => {
+        const root = gltf.scene.getObjectByName(name);
+        if (!root) return null;
+        const meshes = [];
+        root.traverse(n => { if (n.isMesh) meshes.push(n); });
+        return { name, root, meshes };
+      }).filter(Boolean);
+      if (!clickable.length) throw new Error('aucun objet obj_* trouvé dans le modèle');
 
-      // Tout a réussi : on affiche le rendu 3D par-dessus l'image.
+      // Dimensionner le canevas avant le premier rendu.
       mount.hidden = false;
-      wrap.classList.add('atelier-3d-active');
-      const ro = new ResizeObserver(resize);
-      ro.observe(mount);
       resize();
 
       // Focus clavier (Tab) sur un hotspot réel = même contour blanc qu'au survol
@@ -997,12 +1001,22 @@
       });
 
       function animate() {
-        requestAnimationFrame(animate);
         controls.update();
         renderer.render(scene, camera);
+        requestAnimationFrame(animate);
       }
+      const ro = new ResizeObserver(resize);
+      ro.observe(mount);
       animate();
-    })();
+      mount.parentElement.classList.add('atelier-3d-active');
+    })().catch(err => {
+      console.warn('Établi 3D indisponible, retour à la vue 2D', err);
+      if (mount) mount.hidden = true;
+      renderer?.dispose();
+    }).finally(() => {
+      clearTimeout(atelierTimeout);
+      document.documentElement.classList.remove('atelier-loading');
+    });
   </script>
 </body>
 </html>
