@@ -12,7 +12,7 @@
     </script>
     <title>L’atelier de Clément Balcon</title>
     <meta name="robots" content="noindex" />
-    <base target="_top" />
+    <base target="_parent" />
     <script type="importmap">
       {
         "imports": {
@@ -323,6 +323,7 @@
         color: var(--paper);
       }
       .atelier-fullscreen-exit {
+        text-decoration: none;
         position: fixed;
         z-index: 31;
         top: 16px;
@@ -386,14 +387,14 @@
         <p class="atelier-intro">Explorez l'atelier. Chaque objet raconte un projet.</p>
         <div class="atelier-stage">
           <div class="atelier-loader" role="status">Chargement de l’atelier…</div>
-          <button
-            type="button"
+          <a
+            href="index.html#projets"
             class="atelier-fullscreen-exit"
             id="atelier-fullscreen-exit"
             aria-label="Quitter l’atelier et voir les projets"
           >
             ✕
-          </button>
+          </a>
           <div class="atelier-scene-wrap atelier-scene--desktop">
             <img
               class="atelier-scene atelier-scene--desktop"
@@ -407,7 +408,7 @@
               href="nerf.html"
               data-hotspot="nerf"
               style="left: 43.75%; top: 2.78%; width: 26.56%; height: 40.56%"
-              aria-label="Nerf Rider CS-35 — rétro-conception CATIA V5"
+              aria-label="Nerf Raider CS-35 — rétro-conception CATIA V5"
             ></a>
             <a
               class="atelier-hotspot"
@@ -472,7 +473,7 @@
               href="nerf.html"
               data-hotspot="nerf"
               style="left: 28.89%; top: 5.94%; width: 44.44%; height: 15.01%"
-              aria-label="Nerf Rider CS-35 — rétro-conception CATIA V5"
+              aria-label="Nerf Raider CS-35 — rétro-conception CATIA V5"
             ></a>
             <a
               class="atelier-hotspot"
@@ -531,25 +532,30 @@
           <div class="atelier-tag" id="atelier-tag" aria-hidden="true"></div>
         </div>
         <p class="atelier-alt">
-          Vous préférez une liste ? <a href="#projects" data-view-link>Tous les projets ↓</a>
+          Vous préférez une liste ? <a href="index.html#projets" data-view-link>Tous les projets ↓</a>
         </p>
       </section>
     </main>
     <script>
       document.documentElement.classList.add('js');
-      document.addEventListener(
-        'click',
-        (event) => {
-          const el = event.target.closest('.atelier-hotspot, #atelier-fullscreen-exit, .atelier-alt a');
-          if (!el) return;
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          const key = el.dataset.hotspot || 'projets';
-          if (parent === window) location.href = 'index.html#' + key;
-          else parent.postMessage({ workshop: key }, location.origin);
-        },
-        true,
-      );
+      // Les liens visent la page qui contient l’atelier, y compris dans le HTML autonome.
+      // Sans JavaScript, les adresses d’origine donnent accès aux documents et pages 2D.
+      const portfolio = new URL('index.html', document.baseURI);
+      if (parent !== window) {
+        try {
+          portfolio.href = parent.location.href;
+        } catch {
+          // Atelier intégré sur un autre domaine, conserver l’adresse du portfolio.
+        }
+      }
+      const routes = { am25: 'taipei', tn06: 'cric', matra: 'solder', cardashboard: 'dashboard' };
+      for (const link of document.querySelectorAll(
+        '.atelier-hotspot, #atelier-fullscreen-exit, .atelier-alt a',
+      )) {
+        const key = link.dataset.hotspot || 'projets';
+        portfolio.hash = routes[key] || key;
+        link.href = portfolio.href;
+      }
       const stage = document.querySelector('.atelier-stage');
       const tag = document.getElementById('atelier-tag');
       if (stage && tag) {
@@ -570,6 +576,6 @@
         });
       }
     </script>
-    <script type="module" src="assets/portfolio/atelier.js"></script>
+    <script type="module" src="assets/portfolio/atelier.js?v=3d2"></script>
   </body>
 </html>

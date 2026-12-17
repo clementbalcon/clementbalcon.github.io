@@ -2,7 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>Escalier inox en 3D</title>
+    <title>Vue interactive en 3D</title>
     <meta name="robots" content="noindex" />
     <style>
       body {
@@ -26,6 +26,20 @@
       canvas:active {
         cursor: grabbing;
       }
+      button {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        cursor: pointer;
+        background: #fcf9f2ea;
+        color: #53473f;
+        border: 1px solid #d8d0c6;
+        border-radius: 20px;
+        padding: 7px 12px;
+      }
+      button:hover {
+        color: #b73921;
+      }
     </style>
     <script type="importmap">
       {
@@ -39,7 +53,8 @@
     </script>
   </head>
   <body>
+    <button hidden>Recentrer</button>
     <div id="wait">Chargement de la vue 3D…</div>
-    <script type="module" src="./vue.js"></script>
+    <script type="module" src="./vue.js?v=3d2"></script>
   </body>
 </html>

@@ -62,6 +62,7 @@ let renderer;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   mount.appendChild(renderer.domElement);
 
+  let pending = false;
   function resize() {
     const w = mount.clientWidth,
       h = mount.clientHeight;
@@ -69,6 +70,7 @@ let renderer;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+    requestRender();
   }
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -95,6 +97,7 @@ let renderer;
   const OUTLINE_MAT = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide });
   const OUTLINE_SCALE = 1.12;
   function setOutline(group, on) {
+    requestRender();
     if (on) {
       if (group.outlineMeshes) return;
       group.outlineMeshes = group.meshes.map((m) => {
@@ -107,6 +110,66 @@ let renderer;
       group.outlineMeshes.forEach((o) => o.parent && o.parent.remove(o));
       group.outlineMeshes = null;
     }
+  }
+
+  // Les points d'ancrage et le décor restent ceux de la scène d'origine.
+  // Une ressource manquante conserve l'objet de base du GLB.
+  const placements = {
+    am25: ['taipei', 0.72, 0.31],
+    cardashboard: ['dashboard', 0.39, -0.36],
+    matra: ['solder', 0.68, -0.42],
+    nerf: ['nerf', 0.69, Math.PI - 0.35],
+    robafis: ['robafis', 0.47, 0.55],
+    tn06: ['cric', 0.53, -0.44],
+    training: ['training', 0.35, 0.29],
+  };
+  try {
+    const { buildModel } = await import('./modeles/index.js');
+    await Promise.all(
+      Object.entries(placements).map(async ([name, [id, scale, angle]]) => {
+        const anchor = gltf.scene.getObjectByName('obj_' + name);
+        if (!anchor) return;
+        try {
+          const model = await buildModel(id, true);
+          model.scale.setScalar(scale);
+          model.rotation.y = angle;
+          if (id === 'nerf') anchor.position.x = -0.13;
+          if (id === 'robafis') anchor.position.x = 0.225;
+          if (id === 'solder') anchor.position.x = -0.635;
+          anchor.clear().add(model);
+        } catch (error) {
+          console.warn('Objet de base conservé', name, error);
+        }
+      }),
+    );
+  } catch (error) {
+    console.warn('Modèles de base conservés', error);
+  }
+  if (!loading()) return;
+  // Ombres de contact sur le plateau, hors des zones cliquables.
+  const texture = document.createElement('canvas');
+  texture.width = texture.height = 128;
+  const ctx = texture.getContext('2d');
+  const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gradient.addColorStop(0, 'rgba(23,16,10,.65)');
+  gradient.addColorStop(0.6, 'rgba(23,16,10,.33)');
+  gradient.addColorStop(1, 'rgba(23,16,10,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 128, 128);
+  const shade = new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(texture),
+    transparent: true,
+    depthWrite: false,
+  });
+  for (const name of Object.keys(placements)) {
+    const anchor = gltf.scene.getObjectByName('obj_' + name);
+    if (!anchor) continue;
+    const size = new THREE.Box3().setFromObject(anchor).getSize(new THREE.Vector3());
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.35, size.z * 1.35), shade);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.copy(anchor.position);
+    shadow.position.y += 0.001;
+    gltf.scene.add(shadow);
   }
 
   const steps = makeSteps(THREE);
@@ -145,9 +208,8 @@ let renderer;
   const pointer = new THREE.Vector2();
   let hovered = null;
 
-  function allMeshes() {
-    return clickable.flatMap((c) => c.meshes.map((m) => ({ mesh: m, group: c })));
-  }
+  const groups = new Map(clickable.flatMap((group) => group.meshes.map((mesh) => [mesh, group])));
+  const meshes = [...groups.keys()];
   function updatePointer(clientX, clientY) {
     const r = renderer.domElement.getBoundingClientRect();
     pointer.x = ((clientX - r.left) / r.width) * 2 - 1;
@@ -155,18 +217,28 @@ let renderer;
   }
   function pickGroup() {
     raycaster.setFromCamera(pointer, camera);
-    const entries = allMeshes();
-    const hits = raycaster.intersectObjects(
-      entries.map((e) => e.mesh),
-      false,
-    );
-    if (!hits.length) return null;
-    return entries.find((e) => e.mesh === hits[0].object)?.group || null;
+    const hit = raycaster.intersectObjects(meshes, false)[0];
+    return hit ? groups.get(hit.object) : null;
+  }
+
+  // Sur téléphone, le stylo et l'antenne peuvent n'occuper que quelques pixels.
+  function pickNear(x, y, touch = false) {
+    updatePointer(x, y);
+    const exact = pickGroup();
+    if (exact) return exact;
+    for (const radius of touch ? [5, 10, 15] : [3, 6]) {
+      for (let i = 0; i < 8; i++) {
+        const angle = (i * Math.PI) / 4;
+        updatePointer(x + radius * Math.cos(angle), y + radius * Math.sin(angle));
+        const hit = pickGroup();
+        if (hit) return hit;
+      }
+    }
+    return null;
   }
 
   renderer.domElement.addEventListener('mousemove', (e) => {
-    updatePointer(e.clientX, e.clientY);
-    const group = pickGroup();
+    const group = pickNear(e.clientX, e.clientY);
     if (group !== hovered) {
       if (hovered) setOutline(hovered, false);
       hovered = group;
@@ -174,9 +246,9 @@ let renderer;
       renderer.domElement.style.cursor = group ? 'pointer' : 'grab';
       if (group) setOutline(group, true);
       const badge = document.getElementById('atelier-tag');
-      if (group?.name === 'obj_escalier') {
+      if (group) {
         const rect = mount.getBoundingClientRect();
-        badge.textContent = 'Escalier inox';
+        badge.textContent = anchors[group.name].getAttribute('aria-label').split(/ — |,/)[0];
         badge.style.left = e.clientX - rect.left + 'px';
         badge.style.top = e.clientY - rect.top + 'px';
         badge.style.zIndex = '5';
@@ -190,25 +262,42 @@ let renderer;
     if (hovered) setOutline(hovered, false);
     hovered = null;
   });
-  let downPos = null;
-  renderer.domElement.addEventListener('pointerdown', (e) => {
-    downPos = { x: e.clientX, y: e.clientY };
+  // Un glissement ou un pincement ne doit jamais ouvrir une fiche.
+  const canvas = renderer.domElement;
+  let press = null;
+  canvas.addEventListener('pointerdown', (event) => {
+    press = event.isPrimary && event.button === 0 ? event : null;
   });
-  renderer.domElement.addEventListener('pointerup', (e) => {
-    if (!downPos) return;
-    const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-    downPos = null;
-    if (moved > 6) return; // c'était un glissé (rotation), pas un clic
-    updatePointer(e.clientX, e.clientY);
-    const group = pickGroup();
-    if (group) anchors[group.name].click(); // même lien réel que le mode 2D/clavier
+  function cancelDrag(event) {
+    if (!press) return;
+    const distance = Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY);
+    if (distance > (press.pointerType === 'touch' ? 12 : 6)) press = null;
+  }
+  canvas.addEventListener('pointermove', cancelDrag);
+  canvas.addEventListener('pointercancel', () => {
+    press = null;
+  });
+  canvas.addEventListener('pointerup', (event) => {
+    cancelDrag(event);
+    if (!press || event.pointerId !== press.pointerId) return;
+    const group = pickNear(press.clientX, press.clientY, press.pointerType === 'touch');
+    press = null;
+    if (group) anchors[group.name].click();
   });
 
-  function animate() {
-    controls.update();
-    renderer.render(scene, camera);
+  // Le rendu se poursuit pendant l’inertie, puis s’arrête tant que la vue ne change pas.
+
+  function requestRender() {
+    if (pending) return;
+    pending = true;
     requestAnimationFrame(animate);
   }
+  function animate() {
+    pending = false;
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  controls.addEventListener('change', requestRender);
   const ro = new ResizeObserver(resize);
   ro.observe(mount);
   animate();

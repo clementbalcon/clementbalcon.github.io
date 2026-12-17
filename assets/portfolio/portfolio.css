@@ -692,7 +692,7 @@ footer .details + .details {
   color: var(--accent);
   border-color: currentColor;
 }
-.step-media img,
+.step-media #step-content > img,
 .step-media iframe {
   display: block;
   width: 100%;
@@ -717,4 +717,7 @@ footer .details + .details {
 }
 .copy p a {
   color: var(--accent);
+}
+.step-media .photos {
+  margin-top: 0;
 }

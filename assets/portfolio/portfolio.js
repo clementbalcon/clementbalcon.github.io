@@ -1,4 +1,6 @@
 const photos = {
+  graph: 'assets/portfolio/images/masse.png',
+  workout: 'assets/portfolio/images/training.webp',
   ipad: 'cardashboard_ipad.png',
   iphone: 'cardashboard_iphone.png',
   robot: 'robafis_img2.png',
@@ -9,6 +11,9 @@ const photos = {
 const projects = [
   {
     id: 'taipei',
+    media: ['graph'],
+    mediaLabel: 'Graphique',
+    caption: 'Masse par étage de Taipei 101 dans le modèle simplifié, rapport AM25.',
     name: 'Taipei 101',
     kind: 'Dynamique des structures',
     date: '2025',
@@ -40,6 +45,7 @@ const projects = [
     b: 'L’iPhone garde Waze ouvert et partage l’image de son écran. Une extension ReplayKit capture la vidéo et l’encode en H.264. L’iPad reçoit ce flux et organise autour de la carte les commandes musicales, la météo et les appels rapides.',
     quote: 'Un trajet direct entre l’iPhone et l’iPad.',
     c: 'Les deux appareils échangent en local, sans serveur intermédiaire. J’ai construit l’interface en SwiftUI et testé la transmission dans ma Citroën C4, avec une mise en page qui s’adapte aux deux orientations de la tablette.',
+    mediaLabel: 'Interfaces',
     media: ['ipad', 'iphone'],
     caption: 'Les deux interfaces, sur iPad et sur iPhone.',
     links: [['Voir le code sur GitHub', 'https://github.com/clementbalcon/CarDashboard']],
@@ -76,6 +82,7 @@ const projects = [
     b: 'Notre travail a débuté par la description du geste de l’opérateur. Il fallait pouvoir saisir l’outil, viser la zone de brasage et faire avancer le fil sans changer de prise. Nous avons comparé plusieurs solutions avant de modéliser les pièces sous CATIA V5.',
     quote: 'Une molette sous le doigt.',
     c: 'La molette permet de contrôler l’avancée du fil. L’impression 3D nous a permis de passer du modèle numérique à un prototype assemblé et de vérifier sa prise en main. Nous avons également remis les fichiers de fabrication et la gamme de montage.',
+    mediaLabel: 'Vue CAO',
     media: ['pen'],
     caption: 'Vue du modèle numérique réalisé pour le projet.',
     links: [['Démarche complète', 'matra.html']],
@@ -100,24 +107,28 @@ const projects = [
   },
   {
     id: 'nerf',
-    name: 'Nerf Rider CS-35',
+    name: 'Nerf Raider CS-35',
     kind: 'Rétroconception',
     date: '2024',
     ctx: 'UTC · Printemps 2024',
     team: 'Avec Damien Guichon',
     title: 'Reconstruire un jouet à partir de ses pièces.',
     intro:
-      'Notre point de départ était un exemplaire modifié du Rider CS-35. Il n’avait plus sa crosse et une lunette avait été ajoutée. Il fallait restituer cet objet précis dans CATIA V5.',
+      'Notre point de départ était un exemplaire modifié du Raider CS-35. Il n’avait plus sa crosse et une lunette avait été ajoutée. Il fallait restituer cet objet précis dans CATIA V5.',
     a: 'Un repère commun',
     b: 'Nous avons relevé les dimensions directement au pied à coulisse. Avant de nous répartir les pièces, nous avons défini une structure de référence commune pour pouvoir travailler en parallèle sur les poignées, le chargeur et le corps du jouet.',
     quote: 'La dernière vérification, c’est l’assemblage.',
     c: 'Une fois les surfaces modélisées, la réunion des fichiers permet de contrôler la cohérence des pièces entre elles. Le modèle complet rassemble les éléments construits séparément à partir des mêmes références.',
+    mediaLabel: 'Vue CAO',
     media: ['toy'],
     caption: 'Assemblage numérique du modèle sous CATIA V5.',
     links: [['Voir les étapes de modélisation', 'nerf.html']],
   },
   {
     id: 'training',
+    media: ['workout'],
+    mediaLabel: 'Interface',
+    caption: 'Formulaire de saisie d’une séance dans Training Tracker.',
     name: 'Training Tracker',
     kind: 'Application web',
     date: 'En cours',
@@ -154,45 +165,84 @@ projects.push({
 const stepPhoto = 'assets/portfolio/escalier/photo.webp';
 const stepPlan = 'assets/portfolio/escalier/plan.png';
 const stepPDF = 'assets/portfolio/escalier/Dossier_plans_assemblage_inox.pdf';
-const stepGallery =
-  '<figure class="step-media"><div class="tabs" role="group" aria-label="Documents de l’escalier"><button data-mode="photo">Photo</button><button data-mode="model">Vue 3D</button><button data-mode="plan">Plan d’ensemble</button></div><div id="step-content"></div><figcaption id="step-text"></figcaption></figure>';
-function displaySteps(mode) {
-  const box = by('step-content'),
+const modelCaptions = {
+  taipei: 'Maquette de Taipei 101 d’après les hauteurs du rapport AM25. Façade simplifiée.',
+  pendule: 'Schéma du pendule de 660 tonnes, de sa suspension et des amortisseurs. Proportions indicatives.',
+  robafis: 'Reconstitution du robot BACAR à partir des photos du montage.',
+  dashboard: 'Maquettes de la tablette et du téléphone avec les captures de CarDashboard.',
+  training: 'Téléphone et haltère avec le formulaire de séance, sans données personnelles.',
+  solder: 'Reconstitution du stylo à partir de la vue CATIA.',
+  cric: 'Reconstitution du cric d’après les photos du banc d’essai.',
+  nerf: 'Tambour, arrière et profils des poignées issus de nos fichiers CATIA. Corps, lunette et assemblage reconstitués.',
+  escalier: 'Reconstitution d’après les plans et la photo.',
+};
+
+const mediaGallery =
+  '<figure class="step-media"><div class="tabs" role="group"></div><div id="step-content"></div><figcaption id="step-text"></figcaption></figure>';
+
+function initMedia(project) {
+  const tabs = by('detail').querySelector('.tabs'),
+    box = by('step-content'),
     text = by('step-text');
-  box.replaceChildren();
-  document
-    .querySelectorAll('.tabs button')
-    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-  if (mode === 'model') {
-    const frame = document.createElement('iframe');
-    frame.title = 'Vue 3D interactive de l’escalier';
-    frame.src = 'assets/portfolio/vue.html';
-    box.append(frame);
-    text.textContent =
-      'Reconstitution d’après les plans et la photo. Faites glisser pour tourner et pincez pour zoomer.';
-  } else {
-    const img = new Image();
-    if (mode === 'photo') {
-      img.src = stepPhoto;
-      img.alt = 'Les deux marches en inox posées devant le seuil, sur quatre pieds réglables.';
-      img.className = 'real';
-      text.textContent = 'L’escalier installé devant la porte.';
-    } else {
-      img.src = stepPlan;
-      img.alt = 'Vue en perspective et nomenclature des 26 composants du plan ENS-01.';
-      text.textContent = 'Vue d’ensemble et nomenclature, page 3 du dossier de plans.';
-    }
-    box.append(img);
+  tabs.setAttribute('aria-label', 'Vues de ' + project.name);
+  const isSteps = project.id === 'escalier';
+  const modes = [
+    ['photo', project.mediaLabel || 'Photo'],
+    ['model', 'Vue 3D'],
+  ];
+  if (isSteps) {
+    modes.push(['plan', 'Plan d’ensemble']);
+    const pdf = document.createElement('a');
+    pdf.href = stepPDF;
+    pdf.download = 'Dossier_plans_assemblage_inox.pdf';
+    pdf.textContent = 'Télécharger les plans · PDF, 16 pages ↓';
+    document.querySelector('#detail .resources').append(pdf);
   }
-}
-function initSteps() {
-  document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => displaySteps(b.dataset.mode)));
-  const pdf = document.createElement('a');
-  pdf.href = stepPDF;
-  pdf.download = 'Dossier_plans_assemblage_inox.pdf';
-  pdf.textContent = 'Télécharger les plans · PDF, 16 pages ↓';
-  document.querySelector('#detail .resources').append(pdf);
-  displaySteps('photo');
+  if (project.id === 'taipei') modes.push(['pendule', 'Pendule 3D']);
+  function showMedia(mode) {
+    box.replaceChildren();
+    for (const tab of tabs.children) tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode));
+    if (mode === 'model' || mode === 'pendule') {
+      const id = mode === 'pendule' ? mode : project.id;
+      const frame = document.createElement('iframe');
+      frame.title = 'Vue 3D interactive — ' + (mode === 'pendule' ? 'Pendule de Taipei 101' : project.name);
+      frame.src = 'assets/portfolio/vue.html?v=3d2#' + id;
+      box.append(frame);
+      text.textContent = modelCaptions[id] + ' Faites glisser pour tourner et pincez pour zoomer.';
+    } else if (isSteps) {
+      const img = new Image();
+      if (mode === 'photo') {
+        img.src = stepPhoto;
+        img.alt = 'Les deux marches en inox posées devant le seuil, sur quatre pieds réglables.';
+        img.className = 'real';
+        text.textContent = 'L’escalier installé devant la porte.';
+      } else {
+        img.src = stepPlan;
+        img.alt = 'Vue en perspective et nomenclature des 26 composants du plan ENS-01.';
+        text.textContent = 'Vue d’ensemble et nomenclature, page 3 du dossier de plans.';
+      }
+      box.append(img);
+    } else {
+      const row = document.createElement('div');
+      row.className = 'photos';
+      for (const key of project.media) {
+        const img = new Image();
+        img.src = photos[key];
+        img.alt = project.caption;
+        row.append(img);
+      }
+      box.append(row);
+      text.textContent = project.caption;
+    }
+  }
+  for (const [mode, label] of modes) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.dataset.mode = mode;
+    button.onclick = () => showMedia(mode);
+    tabs.append(button);
+  }
+  showMedia('photo');
 }
 
 const by = (id) => document.getElementById(id);
@@ -236,23 +286,6 @@ for (const id of ['grid', 'list'])
     by('list').setAttribute('aria-pressed', id === 'list');
     by('grid').setAttribute('aria-pressed', id === 'grid');
   };
-const studioRoutes = {
-  escalier: 'escalier',
-  nerf: 'nerf',
-  am25: 'taipei',
-  tn06: 'cric',
-  robafis: 'robafis',
-  cardashboard: 'dashboard',
-  matra: 'solder',
-  training: 'training',
-  projets: 'projets',
-};
-window.addEventListener('message', (e) => {
-  const studio = by('studio');
-  if (e.origin !== location.origin || !studio || studio.contentWindow !== e.source) return;
-  const key = e.data?.workshop;
-  if (Object.prototype.hasOwnProperty.call(studioRoutes, key)) location.hash = studioRoutes[key];
-});
 function openStudio() {
   document.documentElement.classList.add('opening-studio');
   document.title = 'Clément Balcon — L’atelier';
@@ -260,13 +293,16 @@ function openStudio() {
     const studio = document.createElement('iframe');
     studio.id = 'studio';
     studio.title = 'L’atelier interactif de Clément Balcon';
-    studio.src = 'atelier.html';
+    studio.src = 'atelier.html?v=3d2';
     document.body.append(studio);
   }
 }
 // Conserver les liens partagés avec les anciennes adresses du portfolio.
 const aliases = {
-  ...studioRoutes,
+  am25: 'taipei',
+  tn06: 'cric',
+  matra: 'solder',
+  cardashboard: 'dashboard',
   projects: 'projets',
   work: 'projets',
   experience: 'parcours',
@@ -316,16 +352,7 @@ function show() {
   if (!p) by('detail').replaceChildren();
   if (p) {
     const next = projects[(i + 1) % projects.length];
-    const pic =
-      p.id === 'escalier'
-        ? stepGallery
-        : p.media
-          ? '<figure><div class="photos">' +
-            p.media.map((k) => '<img alt="' + p.name + '" src="' + photos[k] + '">').join('') +
-            '</div><figcaption>' +
-            p.caption +
-            '</figcaption></figure>'
-          : '';
+    const pic = mediaGallery;
     by('detail').innerHTML =
       '<a href="#projets" class="back">' +
       arrow +
@@ -368,7 +395,7 @@ function show() {
       next.name +
       arrow +
       '</a></div>';
-    if (p.id === 'escalier') initSteps();
+    initMedia(p);
   }
   window.scrollTo(0, gallery && last !== 'projets' ? saved : 0);
   last = id;
