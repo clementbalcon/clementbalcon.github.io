@@ -1,1022 +1,140 @@
 <!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-    // Avant le premier affichage. Sans JavaScript, l'atelier 2D reste utilisable.
-    document.documentElement.classList.add('atelier-loading');
-    const atelierTimeout = setTimeout(() => {
-      document.documentElement.classList.remove('atelier-loading');
-    }, 12000);
-  </script>
-  <title>Clément Balcon — Du dessin à l'atelier</title>
-  <meta name="description" content="L'établi de Clément Balcon. Sept projets de mécanique, de robotique et de développement, un parcours UTC / Safran et un cap : la mécanique de précision.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Clément Balcon — Du dessin à l'atelier">
-  <meta property="og:description" content="Conception, production, expérimentation. Explorez l'atelier et ouvrez chaque projet.">
-  <meta property="og:url" content="https://clementbalcon.fr/">
-  <meta property="og:image" content="https://clementbalcon.fr/og-atelier.jpg">
-  <meta property="og:image:alt" content="L'atelier de Clément Balcon : établi, robot, poste de CAO et autres objets ouvrant chacun un projet">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon-portfolio.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Établi 3D (progressive : voir le script type=module en bas de page) -->
-  <script type="importmap">
-  { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  } }
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5..125,100..900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --paper: #bcdcc5;
-      --ink: #252b27;
-      --muted: #63675f;
-      --line: #bfd6c8;
-      --accent: #bc3b20;
-      --board: #acd2b8;
-      --site-green: #40916c; /* ancien fond de base du site, avant la refonte "atelier" — sert
-                                maintenant de bandeau plein (header/footer) */
-      --site-green-ink: #eaf6f0; /* texte clair pour ces bandeaux */
-      --font: 'Archivo', sans-serif;
-      --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: auto; }
-    /* Thème reteinté en vert (demande de Clément) : --paper/--board passent du
-       crème à une teinte verte pâle, même luminosité qu'avant donc mêmes
-       contrastes texte déjà validés partout — pas d'inversion clair/sombre
-       risquée composant par composant. Le header et le footer, eux, passent
-       en vert plein (--site-green) avec texte clair, pour une présence forte
-       du vert dès l'entrée, pas juste un liseré en marge. */
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    button { color: inherit; font: inherit; cursor: pointer; }
-    button, a { -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-    img { max-width: 100%; display: block; }
-    [hidden] { display: none !important; }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .skip-link { position: fixed; z-index: 20; top: 12px; left: 12px; background: var(--ink); color: var(--paper); padding: 12px; transform: translateY(-200%); }
-    .skip-link:focus { transform: none; }
-    .shell { width: min(1500px, calc(100% - 72px)); margin-inline: auto; }
-    .micro { font: 11px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .07em; }
-    .masthead {
-      display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; min-height: 116px;
-      background: var(--site-green); color: var(--site-green-ink);
-    }
-    .identity { display: flex; align-items: center; gap: 18px; }
-    .maker-mark { width: 48px; height: 48px; flex: 0 0 48px; }
-    .identity a { text-decoration: none; color: inherit; }
-    .identity h1 { font-size: clamp(28px, 3.5vw, 48px); font-weight: 800; font-stretch: 85%; letter-spacing: -.055em; line-height: 1; margin: 0 0 6px; }
-    h1, h2, .drawer-title { word-spacing: .06em; }
-    .identity p { margin: 0; color: rgba(234, 246, 240, .72); }
-    .header-contact { text-align: right; }
-    .header-contact a { display: inline-block; font-size: 14px; text-underline-offset: 5px; }
-    .header-contact span { display: block; color: rgba(234, 246, 240, .72); margin-top: 7px; }
-    .toolbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px;
-      background: var(--site-green); color: var(--site-green-ink);
-      border-top: 1px solid rgba(234, 246, 240, .18);
-    }
-    .edition { color: rgba(234, 246, 240, .72); }
-    .view-nav { display: flex; gap: 4px; }
-    .view-link { padding: 10px 17px; text-decoration: none; font-size: 13px; border: 1px solid transparent; color: inherit; }
-    .view-link .num { margin-right: 9px; font: 10px var(--mono); color: rgba(234, 246, 240, .6); }
-    .view-link[aria-current="page"] { background: rgba(234, 246, 240, .16); color: var(--site-green-ink); }
-    .view-link[aria-current="page"] .num { color: var(--site-green-ink); }
-    .view-link:hover { border-color: rgba(234, 246, 240, .5); }
-    main { min-width: 0; }
-    .view { margin-bottom: 32px; }
-    .js .view { margin-bottom: 0; }
-
-    /* ── Atelier ── */
-    /* Tant que la navigation n'a pas choisi la vue, masquer aussi le bandeau. */
-    html.atelier-loading:not(.js) body { background: #1c1712; visibility: hidden; }
-    .atelier-loading .atelier-scene-wrap,
-    .atelier-3d-active .atelier-scene { visibility: hidden; }
-    .atelier-loader { display: none; }
-    .atelier-loading .atelier-loader {
-      position: absolute; inset: 0; display: grid; place-content: center;
-      justify-items: center; gap: 16px; pointer-events: none;
-      font: 12px/1.5 var(--mono); color: var(--paper);
-    }
-    .atelier-loader::before {
-      content: ""; width: 26px; height: 26px; border-radius: 50%;
-      border: 2px solid rgba(188, 220, 197, .2); border-top-color: currentColor;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .atelier-loading .atelier-loader::before { animation: atelier-spin 1s linear infinite; }
-    }
-    @keyframes atelier-spin { to { transform: rotate(1turn); } }
-    .atelier-intro { margin: 0 0 16px; color: var(--muted); font-size: 14px; max-width: 460px; }
-    /* Hors plein écran, la boîte sombre de l'atelier tranchait trop fort sur le
-       fond vert (retour de Clément : "on dirait une fenêtre étrangère collée
-       dans la page") — coins arrondis + halo vert plutôt qu'un bord noir sec,
-       et un peu de respiration au-dessus/en dessous pour que ça se pose sur la
-       page plutôt que d'être plaqué contre le texte. */
-    .atelier-stage {
-      position: relative; background: #1c1712; line-height: 0;
-      border-radius: 14px; overflow: hidden; margin: 18px 0;
-      box-shadow: 0 0 0 1px rgba(64, 145, 108, .35), 0 14px 34px rgba(37, 43, 39, .16);
-    }
-    .atelier-scene-wrap { position: relative; }
-    .atelier-scene { display: block; width: 100%; height: auto; }
-    .atelier-scene--mobile { display: none; }
-    .atelier-hotspot {
-      position: absolute;
-      display: block;
-      border: 2px solid transparent;
-      border-radius: 2px;
-      outline: none;
-      z-index: 3;
-    }
-    .atelier-hotspot:hover, .atelier-hotspot:focus-visible, .atelier-hotspot.is-focused {
-      border-color: var(--accent);
-      background: rgba(188, 59, 32, .12);
-      box-shadow: 0 0 0 3px rgba(188, 59, 32, .18);
-    }
-    /* En 3D, les liens des objets restent dans l'ordre de tabulation. */
-    .atelier-3d-mount { position: absolute; inset: 0; z-index: 2; cursor: grab; }
-    .atelier-3d-mount:active { cursor: grabbing; }
-    .atelier-3d-mount canvas { display: block; width: 100%; height: 100%; }
-    /* En 3D, le rectangle du hotspot reste invisible même au focus clavier (ses
-       coordonnées sont calées sur l'ancienne image 2D plate, pas sur la scène 3D
-       — le montrer ferait apparaître un rectangle sans rapport avec aucun objet
-       visible). Le focus clavier déclenche à la place le même contour blanc que
-       la souris, voir le script plus bas. */
-    .atelier-3d-active .atelier-hotspot { opacity: 0; pointer-events: none; }
-    .atelier-3d-hint {
-      position: absolute; z-index: 3; bottom: 10px; left: 12px; pointer-events: none;
-      font: 11px var(--mono); color: rgba(255,255,255,.55); opacity: 0; transition: opacity .3s;
-    }
-    .atelier-3d-active .atelier-3d-hint { opacity: 1; }
-    @media (max-width: 800px) {
-      body.atelier-immersive .atelier-3d-hint {
-        inset: auto 0 80px; margin: 0; text-align: center;
+<html class="opening-studio" lang="fr">
+  <head>
+    <link rel="icon" href="favicon.svg" />
+    <meta charset="utf-8" />
+    <style>
+      html.opening-studio {
+        background: #1c1712;
+        overflow: hidden;
       }
-    }
-    .hotspot-debug .atelier-hotspot { border-color: #0a7dff; background: rgba(10, 125, 255, .12); }
-    .hotspot-debug .atelier-hotspot::after {
-      content: attr(data-hotspot);
-      position: absolute; top: -1.4em; left: 0;
-      font: 11px var(--mono); color: #0a7dff; background: var(--paper);
-      padding: 0 3px; white-space: nowrap;
-    }
-    .hotspot-debug-dot {
-      position: absolute; top: 50%; left: 50%; width: 7px; height: 7px;
-      background: #0a7dff; border-radius: 50%; transform: translate(-50%, -50%);
-    }
-    .atelier-tag { position: absolute; pointer-events: none; background: var(--paper); border: 1px solid var(--ink); padding: 3px 8px; font: 11px var(--mono); white-space: nowrap; transform: translate(-50%, -100%); margin-top: -8px; opacity: 0; transition: opacity .12s; z-index: 2; }
-    .atelier-tag.is-visible { opacity: 1; }
-    .atelier-alt { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
-    .atelier-alt a { text-underline-offset: 3px; }
-    @media (max-width: 740px) {
-      .atelier-scene--desktop { display: none; }
-      .atelier-scene--mobile { display: block; }
-    }
-    /* Plein écran : la vue Atelier prend tout le viewport, header/nav masqués.
-       Le cadre garde le ratio natif de l'image (16:9 desktop, 900:1599 mobile)
-       pour que les hotspots en % restent alignés pixel pour pixel — pas de
-       object-fit: cover qui les décalerait sur un écran d'un autre ratio. */
-    body.atelier-immersive .masthead,
-    body.atelier-immersive .toolbar,
-    body.atelier-immersive .atelier-intro { display: none; }
-    body.atelier-immersive #atelier {
-      position: fixed; inset: 0; z-index: 30; margin: 0; padding: 0;
-      display: flex; align-items: center; justify-content: center; background: #1c1712;
-    }
-    body.atelier-immersive .atelier-stage {
-      width: 100%; max-height: 100vh; aspect-ratio: 16 / 9;
-      border-radius: 0; box-shadow: none; margin: 0;
-    }
-    @media (max-width: 740px) { body.atelier-immersive .atelier-stage { aspect-ratio: 900 / 1599; max-width: 100vw; width: auto; height: 100vh; } }
-    body.atelier-immersive .atelier-alt {
-      position: fixed; z-index: 31; bottom: 18px; left: 50%; transform: translateX(-50%);
-      margin: 0; background: rgba(28, 23, 18, .78); color: var(--paper);
-      padding: 7px 16px; border-radius: 20px; font-size: 12px;
-    }
-    body.atelier-immersive .atelier-alt a { color: var(--paper); }
-    .atelier-fullscreen-exit {
-      position: fixed; z-index: 31; top: 16px; left: 16px; display: none;
-      width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35);
-      background: rgba(28, 23, 18, .78); color: var(--paper); font-size: 17px; line-height: 1;
-      align-items: center; justify-content: center;
-    }
-    .atelier-fullscreen-exit:hover, .atelier-fullscreen-exit:focus-visible { border-color: var(--paper); }
-    body.atelier-immersive .atelier-fullscreen-exit { display: flex; }
-    /* Même traitement que .atelier-stage : coins arrondis + halo vert plutôt
-       qu'un bord noir sec, posé sur la page au lieu d'y être plaqué. */
-    .workspace {
-      display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 560px;
-      overflow: hidden;
-    }
-    .drawer { display: flex; flex-direction: column; border-right: 1px solid var(--ink); padding: 25px 22px 18px; }
-    .drawer-title { margin: 0 0 12px; font-size: 42px; font-weight: 750; font-stretch: 80%; letter-spacing: -.055em; line-height: .99; }
-    .drawer-intro { margin: 0 0 23px; color: var(--muted); font-size: 13px; max-width: 205px; }
-    .drawer-label { display: flex; justify-content: space-between; padding: 0 0 9px; border-bottom: 1px solid var(--ink); }
-    .dossier-list { display: grid; margin-top: 2px; }
-    .dossier-link { display: grid; grid-template-columns: 22px 1fr 15px; gap: 7px; align-items: baseline; padding: 11px 4px; border-bottom: 1px solid var(--line); text-decoration: none; line-height: 1.2; }
-    .dossier-link .number { font: 10px var(--mono); color: var(--muted); }
-    .dossier-link .name { font-size: 14px; }
-    .dossier-link .arrow { opacity: 0; font-size: 15px; }
-    .dossier-link:hover .arrow, .dossier-link[aria-selected="true"] .arrow { opacity: 1; }
-    .dossier-link[aria-selected="true"] { color: var(--accent); }
-    .dossier-link[aria-selected="true"] .name { font-weight: 750; }
-    .drawer-foot { margin-top: auto; padding-top: 21px; display: flex; align-items: center; gap: 9px; font-size: 11px; color: var(--muted); }
-    .drawer-foot::before { content: ''; display: block; width: 7px; height: 7px; background: var(--accent); }
-    .sheets { min-width: 0; }
-    .sheet + .sheet { border-top: 2px solid var(--ink); }
-    .js .sheet + .sheet { border-top: 0; }
-    .sheet { --board-color: var(--board); }
-    .specimen { position: relative; height: clamp(350px, 43vh, 480px); overflow: clip; background: var(--board-color); isolation: isolate; }
-    .specimen::before { content: ''; position: absolute; inset: 17px; border: 1px solid #252b2726; pointer-events: none; }
-    .specimen::after { content: '+'; position: absolute; bottom: 15px; right: 13px; font: 20px var(--mono); color: var(--muted); }
-    .sheet-heading { position: absolute; z-index: 3; top: 25px; left: 30px; right: 30px; pointer-events: none; }
-    .sheet-heading .micro { margin: 0 0 8px; }
-    .sheet-heading h2 { font-size: clamp(48px, 5.3vw, 83px); line-height: .9; letter-spacing: -.065em; font-stretch: 85%; font-weight: 800; margin: 0; }
-    .plate-no { position: absolute; z-index: -1; bottom: -40px; left: 22px; color: #252b2712; font-size: 240px; font-weight: 700; font-stretch: 75%; letter-spacing: -.08em; line-height: 1; user-select: none; }
-    .specimen img { position: absolute; z-index: 1; object-fit: contain; transition: transform 350ms ease; }
-    .pen-image { width: 78%; height: 52%; top: 24%; left: 9%; transform: rotate(-16deg); filter: drop-shadow(12px 18px 8px #252b2718); }
-    .specimen.is-detail .pen-image { transform: scale(1.8) rotate(-18deg) translateX(-7%); }
-    .annotation { position: absolute; z-index: 2; right: 29px; bottom: 30px; width: 180px; padding-top: 12px; border-top: 1px solid var(--ink); }
-    .annotation strong { font: 11px var(--mono); }
-    .annotation span { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
-    .stage-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 43px; padding: 6px 25px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-    .stage-caption { margin: 0; color: var(--muted); font-size: 10px; }
-    .detail-button { display: none; border: 0; padding: 6px 0 6px 12px; background: transparent; font: 11px var(--mono); white-space: nowrap; text-underline-offset: 3px; }
-    .js .detail-button { display: block; }
-    .detail-button:hover, .detail-button[aria-pressed="true"] { color: var(--accent); text-decoration: underline; }
-    .case-info { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 30px; padding: 24px 28px 25px; }
-    .case-info h3 { font-size: 22px; letter-spacing: -.035em; line-height: 1.15; margin: 0 0 9px; font-weight: 650; }
-    .case-info p { margin: 0; color: var(--muted); font-size: 13px; max-width: 480px; }
-    .case-meta { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
-    .case-meta dl { display: grid; grid-template-columns: 65px 1fr; gap: 6px 12px; font-size: 11px; margin: 0 0 19px; }
-    .case-meta dt { color: var(--muted); }
-    .case-meta dd { margin: 0; }
-    .read-case { display: inline-flex; align-items: center; justify-content: space-between; gap: 32px; min-height: 39px; background: var(--ink); color: var(--paper); text-decoration: none; padding: 9px 13px; font-size: 12px; }
-    .read-case:hover { background: var(--accent); }
-    .robot { --board-color: #cfddd5; }
-    .robot .sheet-heading { max-width: 49%; }
-    .robot .specimen img { height: 80%; width: 49%; top: 8%; right: 4%; object-fit: cover; object-position: 50% 45%; transform: rotate(5deg); border: 7px solid var(--paper); box-shadow: 10px 12px 0 #252b2712; }
-    .robot .specimen.is-detail img { transform: scale(1.28) rotate(0); }
-    .award { position: absolute; top: 47%; left: 30px; width: 135px; height: 135px; border: 1px solid var(--ink); border-radius: 50%; display: grid; align-content: center; text-align: center; transform: rotate(-10deg); font-size: 14px; font-weight: 600; line-height: 1.2; }
-    .award small { font: 9px var(--mono); margin-top: 8px; font-weight: 400; }
-    .nerf { --board-color: #d9dae6; }
-    .nerf .specimen img { width: 60%; height: auto; right: 4%; bottom: 9%; border: 6px solid var(--paper); transform: rotate(-4deg); box-shadow: 8px 10px 0 #252b2712; }
-    .nerf .specimen.is-detail img { transform: scale(1.5); }
-    .jack { --board-color: #e5d8bf; }
-    .jack .specimen img { width: 76%; height: 60%; right: 3%; bottom: 7%; object-fit: contain; mix-blend-mode: multiply; }
-    .jack .specimen.is-detail img { transform: scale(1.45); }
-    .tower { --board-color: #dcd9e3; }
-    .tower-diagram { position: absolute; width: 64%; height: 95%; right: 1%; top: 2%; color: var(--ink); }
-    .tower .annotation { left: 30px; right: auto; bottom: 35px; width: 150px; }
-    .dashboard { --board-color: #cbd8dc; }
-    .dashboard .specimen img { width: 31%; height: 85%; right: 12%; bottom: -7%; border-radius: 18px; transform: rotate(12deg); filter: drop-shadow(12px 10px 8px #252b2733); }
-    .dashboard .specimen.is-detail img { transform: scale(1.35) rotate(0); }
-    .dashboard .annotation { left: 30px; right: auto; width: 190px; }
-    .training { --board-color: #dfcfc5; }
-    .training-map { position: absolute; left: 32px; right: 32px; top: 47%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .training-step { border-top: 2px solid var(--ink); padding-top: 13px; }
-    .training-step b { display: block; font-size: 27px; font-weight: 600; letter-spacing: -.04em; }
-    .training-step span { font: 10px var(--mono); color: var(--muted); }
-    .training .micro-badge { position: absolute; bottom: 27px; left: 30px; font: 11px var(--mono); border: 1px solid var(--ink); padding: 5px 9px; }
-    .folio {
-      padding: 32px;
-    }
-    .folio-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .65fr); gap: 45px; align-items: start; margin-bottom: 30px; }
-    .folio h2 { font-size: clamp(43px, 5.7vw, 78px); font-stretch: 85%; letter-spacing: -.065em; line-height: .95; margin: 10px 0 0; }
-    .folio-intro { color: var(--muted); font-size: 14px; margin: 5px 0 0; }
-    .record-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 35px; }
-    .record-heading { border-top: 2px solid var(--ink); padding-top: 11px; margin: 0 0 7px; }
-    .record { display: grid; grid-template-columns: 90px 1fr; gap: 15px; border-bottom: 1px solid var(--line); padding: 14px 0; }
-    .record time { color: var(--accent); font: 11px var(--mono); padding-top: 3px; }
-    .record h3 { font-size: 17px; font-weight: 600; margin: 0 0 3px; letter-spacing: -.02em; }
-    .record p { color: var(--muted); font-size: 12px; margin: 0; }
-    details { border-top: 1px solid var(--ink); margin-top: 23px; }
-    summary { padding: 14px 0; font-size: 13px; cursor: pointer; }
-    summary::marker { color: var(--accent); }
-    .more-content { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; padding-bottom: 18px; }
-    .more-content h3 { font-size: 14px; margin: 0 0 6px; }
-    .more-content p { color: var(--muted); font-size: 12px; margin: 0; }
-    .more-content a { text-underline-offset: 3px; }
-    .profile-note { display: flex; align-items: center; gap: 15px; padding-top: 21px; }
-    .profile-note img { width: 48px; height: 60px; object-fit: cover; filter: grayscale(1); }
-    .profile-note p { margin: 0; font-size: 12px; color: var(--muted); }
-    .profile-note strong { display: block; color: var(--ink); margin-bottom: 3px; }
-    .direction { padding: 0; }
-    .direction-header { display: grid; grid-template-columns: 1.2fr 1fr; border-bottom: 1px solid var(--ink); }
-    .direction-header > * { min-width: 0; }
-    .direction-title { background: var(--ink); color: var(--paper); padding: 32px; }
-    .direction-title .micro { color: #bec4b9; }
-    .direction-title h2 { font-size: clamp(45px, 6vw, 82px); margin: 19px 0 30px; }
-    .direction-title h2 em { color: #d5e0b5; font-family: Georgia, serif; font-weight: 400; }
-    .direction-copy { padding: 32px; display: flex; flex-direction: column; justify-content: space-between; }
-    .direction-copy p { margin: 0; font-size: 14px; max-width: 380px; color: var(--muted); }
-    .direction-copy p strong { color: var(--ink); }
-    .direction-copy .micro { margin-top: 22px; }
-    .route { display: grid; grid-template-columns: repeat(3, 1fr); padding: 29px 32px; gap: 30px; }
-    .route-item { position: relative; border-top: 1px solid var(--ink); padding-top: 17px; }
-    .route-item::before { position: absolute; content: ''; width: 7px; height: 7px; background: var(--accent); top: -4px; left: 0; }
-    .route-item .micro { color: var(--accent); }
-    .route-item h3 { font-size: 24px; line-height: 1.1; font-weight: 550; letter-spacing: -.04em; margin: 15px 0 10px; }
-    .route-item p { font-size: 12px; color: var(--muted); margin: 0; }
-    .footer {
-      display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 28px;
-      margin-top: 32px;
-    }
-    .footer .micro { color: var(--muted); }
-    .footer p { margin: 0; color: var(--muted); font-size: 10px; }
-    .footer-links { display: flex; align-items: center; gap: 24px; }
-    .footer a { font-size: 11px; text-decoration: none; white-space: nowrap; }
-    .footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .footer .play-link { font: 10px var(--mono); color: var(--muted); }
-    .view.is-entering, .sheet.is-entering { animation: sheet-enter 230ms ease both; }
-    @keyframes sheet-enter { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    @media (min-width: 1100px) and (min-height: 850px) {
-      .shell { padding-top: 12px; }
-      .masthead { min-height: 132px; }
-      .workspace { min-height: 590px; }
-      .specimen { height: 420px; }
-    }
-    @media (max-width: 1050px) {
-      .shell { width: calc(100% - 40px); }
-      .workspace { grid-template-columns: 220px minmax(0, 1fr); }
-      .drawer { padding: 22px 17px; }
-      .drawer-title { font-size: 36px; }
-      .case-info { gap: 20px; padding: 21px; }
-      .case-meta dl { grid-template-columns: 1fr; gap: 1px; }
-      .case-meta dd { margin-bottom: 6px; }
-      .specimen { height: 365px; }
-      .annotation { width: 135px; right: 22px; bottom: 22px; }
-      .robot .award { width: 105px; height: 105px; font-size: 12px; left: 24px; }
-    }
-    @media (max-width: 740px) {
-      .shell { width: calc(100% - 32px); }
-      .masthead { min-height: 99px; gap: 12px; }
-      .identity { gap: 10px; }
-      .maker-mark { width: 32px; height: 32px; flex-basis: 32px; }
-      .identity h1 { font-size: 31px; }
-      .identity p { font-size: 9px; }
-      .header-contact a { font-size: 12px; }
-      .header-contact span { display: none; }
-      .toolbar { min-height: 64px; }
-      .edition { display: none; }
-      .view-nav { width: 100%; gap: 0; }
-      .view-link { flex: 1; text-align: center; font-size: 12px; padding: 11px 7px; }
-      .view-link .num { display: none; }
-      .workspace { display: block; }
-      .drawer { padding: 18px 18px 0; border-right: 0; border-bottom: 1px solid var(--ink); }
-      .drawer-top { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
-      .drawer-title { font-size: 30px; margin: 0; flex-shrink: 0; }
-      .drawer-intro { font-size: 11px; max-width: 155px; margin: 0; }
-      .drawer-label, .drawer-foot { display: none; }
-      .dossier-list { display: flex; overflow-x: auto; gap: 17px; padding: 3px 3px 0; margin: 0 -3px; scrollbar-width: thin; }
-      .dossier-link { display: block; flex: 0 0 auto; padding: 9px 2px 12px; border-bottom: 3px solid transparent; }
-      .dossier-link .number { display: none; }
-      .dossier-link .name { font-size: 12px; white-space: nowrap; }
-      .dossier-link[aria-selected="true"] { border-bottom-color: var(--accent); }
-      .dossier-link .arrow { display: none; }
-      .specimen { height: 335px; }
-      .sheet-heading { top: 24px; left: 22px; right: 22px; }
-      .sheet-heading h2 { font-size: clamp(47px, 9vw, 67px); }
-      .sheet-heading .micro { font-size: 9px; }
-      .pen-image { top: 29%; height: 44%; width: 85%; left: 6%; }
-      .annotation { bottom: 24px; width: 150px; }
-      .plate-no { font-size: 180px; bottom: -25px; }
-      .stage-controls { padding-inline: 18px; }
-      .stage-caption { font-size: 9px; }
-      .case-info { padding: 22px; gap: 25px; }
-      .case-info h3 { font-size: 21px; }
-      .case-meta dl { grid-template-columns: 54px 1fr; gap: 4px 10px; }
-      .case-meta dd { margin: 0; }
-      .folio { padding: 23px; }
-      .folio-heading { grid-template-columns: 1fr; gap: 17px; margin-bottom: 25px; }
-      .folio h2 { font-size: 48px; }
-      .folio-intro { max-width: 500px; }
-      .record-grid { gap: 24px; }
-      .record { grid-template-columns: 1fr; gap: 5px; }
-      .more-content { grid-template-columns: 1fr; gap: 17px; }
-      .direction { padding: 0; }
-      .direction-header { grid-template-columns: 1fr 1fr; }
-      .direction-title, .direction-copy { padding: 24px; }
-      .direction-title h2 { font-size: 50px; }
-      .route { padding: 25px; gap: 22px; }
-      .route-item h3 { font-size: 21px; }
-      .footer-links { gap: 16px; }
-    }
-    @media (max-width: 480px) {
-      .header-contact a { font-size: 11px; }
-      .identity h1 { font-size: 28px; }
-      .identity .micro { letter-spacing: .015em; font-size: 8px; }
-      .specimen { height: 315px; }
-      .case-info { grid-template-columns: 1fr; gap: 18px; }
-      .case-meta { border-top: 1px solid var(--line); padding-top: 15px; }
-      .case-meta dl { margin-bottom: 15px; }
-      .read-case { width: 100%; }
-      .robot .specimen img { right: -2%; width: 48%; height: 68%; top: 24%; }
-      .robot .sheet-heading { max-width: 100%; }
-      .robot .award { top: 50%; left: 22px; }
-      .pen-image { top: 26%; width: 89%; left: 4%; }
-      .pen .annotation { left: 23px; right: 23px; width: auto; bottom: 21px; padding-top: 7px; }
-      .pen .annotation strong { font-size: 10px; }
-      .nerf .specimen img { width: 83%; right: 7%; bottom: 12%; }
-      .dashboard .specimen img { width: 42%; height: 68%; right: 3%; bottom: -3%; }
-      .dashboard .annotation { width: 115px; left: 23px; }
-      .dashboard .sheet-heading h2 { font-size: 41px; }
-      .tower-diagram { width: 63%; right: -3%; top: 13%; height: 85%; }
-      .tower .annotation { width: 115px; left: 23px; }
-      .training .sheet-heading h2 { font-size: 47px; }
-      .training-map { left: 23px; right: 23px; gap: 10px; top: 51%; }
-      .training-step b { font-size: 20px; }
-      .training-step span { font-size: 9px; }
-      .record-grid, .direction-header, .route { grid-template-columns: 1fr; }
-      .record { grid-template-columns: 80px 1fr; }
-      .direction-title h2 { font-size: 49px; }
-      .direction-copy { gap: 12px; }
-      .route { gap: 25px; }
-      .route-item h3 { font-size: 23px; margin: 10px 0 8px; }
-      .footer { align-items: flex-start; }
-      .footer-links { flex-wrap: wrap; justify-content: flex-end; gap: 9px 15px; }
-      .footer .play-link { width: 100%; text-align: right; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-    }
-    @media print {
-      .view, .sheet { display: block !important; }
-      .drawer, .toolbar, .detail-button, .footer, .skip-link { display: none; }
-      .workspace { display: block; }
-      .sheet, .folio { break-inside: avoid; }
-      .specimen { height: 300px; }
-      .shell { width: 100%; }
-    }
-  </style>
-</head>
-<body>
-  <a class="skip-link" href="#main">Aller au contenu</a>
-  <div class="shell">
-    <header class="masthead">
-      <div class="identity">
-        <svg class="maker-mark" viewBox="0 0 50 50" fill="none" aria-hidden="true">
-          <path d="M5 5H22V22H5V5ZM28 5H45V22H28V5ZM5 28H22V45H5V28Z" stroke="currentColor" stroke-width="2"/>
-          <path d="M28 28H45V45H28V28Z" fill="#bc3b20"/>
-          <path d="M0 25H50M25 0V50" stroke="currentColor" stroke-width=".6"/>
-        </svg>
-        <div><h1><a href="index.html">Clément Balcon.</a></h1><p class="micro">Étudiant ingénieur UTC · Production &amp; mécanique</p></div>
-      </div>
-      <div class="header-contact"><a href="mailto:clement.balcon29@gmail.com">Parlons projet ↗</a><span class="micro">France · Brésil</span></div>
-    </header>
-
-    <div class="toolbar">
-      <span class="edition micro">Portfolio / pièces choisies / 2026</span>
-      <nav class="view-nav" aria-label="Vues du portfolio">
-        <a class="view-link" href="#atelier" data-view="atelier" aria-current="page"><span class="num">01</span>L'atelier</a>
-        <a class="view-link" href="#projects" data-view="projects"><span class="num">02</span>Tous les projets</a>
-        <a class="view-link" href="#experience" data-view="experience"><span class="num">03</span>Le parcours</a>
-        <a class="view-link" href="#projet" data-view="projet"><span class="num">04</span>Le cap</a>
+      .opening-studio body > :not(#studio):not(noscript) {
+        display: none !important;
+      }
+      #studio {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #1c1712;
+        display: block;
+        z-index: 10;
+      }
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clément Balcon — Du dessin à l'atelier</title>
+    <meta
+      name="description"
+      content="L'établi de Clément Balcon. Huit projets de mécanique, de robotique et de développement, un parcours UTC / Safran et un cap : la mécanique de précision."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Clément Balcon — Du dessin à l'atelier" />
+    <meta
+      property="og:description"
+      content="Conception, production, expérimentation. Explorez l'atelier et ouvrez chaque projet."
+    />
+    <meta property="og:url" content="https://clementbalcon.fr/" />
+    <meta property="og:image" content="https://clementbalcon.fr/og-atelier.jpg" />
+    <meta
+      property="og:image:alt"
+      content="L'atelier de Clément Balcon : établi, robot, poste de CAO et autres objets ouvrant chacun un projet"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="apple-touch-icon-portfolio.png" />
+    <link rel="stylesheet" href="assets/portfolio/portfolio.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#projets"
+        ><svg class="bird" viewBox="0 0 54 36" aria-hidden="true">
+          <path fill="currentColor" d="M1 13Q18 9 25 19Q28 9 52 2Q32 13 27 32Q19 18 1 13Z" /></svg
+        >Clément <em>Balcon</em></a
+      >
+      <button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav id="nav">
+        <a href="#projets" id="work-link">Projets</a><a href="#parcours" id="bio-link">Parcours</a
+        ><a href="#contact">Contact</a
+        ><a class="atelier back" href="#atelier"
+          ><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12H22M13 3L22 12 13 21" />
+          </svg>
+          Retour à l’atelier</a
+        >
       </nav>
-    </div>
-
-    <main id="main" tabindex="-1">
-      <section class="view" id="atelier" aria-label="L'atelier — sept projets, deux accès directs">
-        <p class="atelier-intro">Explorez l'atelier. Chaque objet raconte un projet.</p>
-        <div class="atelier-stage">
-          <div class="atelier-loader" role="status">Chargement de l’atelier…</div>
-          <button type="button" class="atelier-fullscreen-exit" id="atelier-fullscreen-exit" aria-label="Réduire l'atelier, afficher le menu">✕</button>
-          <div class="atelier-scene-wrap atelier-scene--desktop">
-            <img class="atelier-scene atelier-scene--desktop" src="assets/atelier/scene-desktop.webp" alt="L'atelier de Clément Balcon : établi, robot, poste de CAO, cric hydraulique, maquette de tour, tablette et carnet — chaque objet ouvre un projet" width="1600" height="900">
-            <a class="atelier-hotspot" href="nerf.html" data-hotspot="nerf" style="left:43.75%;top:2.78%;width:26.56%;height:40.56%;" aria-label="Nerf Rider CS-35 — rétro-conception CATIA V5"></a>
-            <a class="atelier-hotspot" href="am25.html" data-hotspot="am25" style="left:71.25%;top:6.11%;width:9.69%;height:41.67%;" aria-label="Taipei 101 — analyse dynamique, pendule anti-vibratoire"></a>
-            <a class="atelier-hotspot" href="tn06.html" data-hotspot="tn06" style="left:0.0%;top:33.33%;width:28.75%;height:31.67%;" aria-label="Cric hydraulique — étude de statique TN06"></a>
-            <a class="atelier-hotspot" href="robafis.html" data-hotspot="robafis" style="left:27.19%;top:18.33%;width:31.87%;height:55.56%;" aria-label="RobAFIS — robot mobile autonome, concours national"></a>
-            <a class="atelier-hotspot" href="cardashboard.html" data-hotspot="cardashboard" style="left:80.94%;top:35.56%;width:15.94%;height:25.0%;" aria-label="CarDashboard — CarPlay maison sur iPad"></a>
-            <a class="atelier-hotspot" href="matra.html" data-hotspot="matra" style="left:6.25%;top:76.67%;width:31.56%;height:10.56%;" aria-label="Solder Pen — outillage de brasage, projet Matra"></a>
-            <a class="atelier-hotspot" href="training.html" data-hotspot="training" style="left:64.38%;top:68.33%;width:35.62%;height:21.11%;" aria-label="Training Tracker — suivi d'entraînements"></a>
-          </div>
-          <div class="atelier-scene-wrap atelier-scene--mobile">
-            <img class="atelier-scene atelier-scene--mobile" src="assets/atelier/scene-mobile.webp" alt="L'atelier de Clément Balcon, vu en hauteur : mêmes objets, chacun ouvre un projet" width="900" height="1599">
-            <a class="atelier-hotspot" href="nerf.html" data-hotspot="nerf" style="left:28.89%;top:5.94%;width:44.44%;height:15.01%;" aria-label="Nerf Rider CS-35 — rétro-conception CATIA V5"></a>
-            <a class="atelier-hotspot" href="am25.html" data-hotspot="am25" style="left:76.67%;top:6.57%;width:16.11%;height:21.89%;" aria-label="Taipei 101 — analyse dynamique, pendule anti-vibratoire"></a>
-            <a class="atelier-hotspot" href="tn06.html" data-hotspot="tn06" style="left:0.0%;top:78.49%;width:39.44%;height:21.51%;" aria-label="Cric hydraulique — étude de statique TN06"></a>
-            <a class="atelier-hotspot" href="robafis.html" data-hotspot="robafis" style="left:13.89%;top:21.89%;width:66.67%;height:30.02%;" aria-label="RobAFIS — robot mobile autonome, concours national"></a>
-            <a class="atelier-hotspot" href="cardashboard.html" data-hotspot="cardashboard" style="left:78.89%;top:36.59%;width:21.11%;height:11.88%;" aria-label="CarDashboard — CarPlay maison sur iPad"></a>
-            <a class="atelier-hotspot" href="matra.html" data-hotspot="matra" style="left:2.78%;top:55.66%;width:52.22%;height:7.19%;" aria-label="Solder Pen — outillage de brasage, projet Matra"></a>
-            <a class="atelier-hotspot" href="training.html" data-hotspot="training" style="left:52.78%;top:62.23%;width:47.22%;height:15.01%;" aria-label="Training Tracker — suivi d'entraînements"></a>
-          </div>
-          <div class="atelier-3d-mount" id="atelier3d-mount" hidden></div>
-          <p class="atelier-3d-hint" id="atelier3d-hint" aria-hidden="true">glisser = tourner autour de l'établi</p>
-          <div class="atelier-tag" id="atelier-tag" aria-hidden="true"></div>
-        </div>
-        <p class="atelier-alt">Vous préférez une liste ? <a href="#projects" data-view-link>Tous les projets ↓</a></p>
-      </section>
-
-      <section class="view" id="projects" aria-label="Tous les projets — sept dossiers">
-        <div class="workspace">
-          <aside class="drawer">
-            <div class="drawer-top"><p class="drawer-title">Du dessin<br>à l'atelier.</p><p class="drawer-intro">Concevoir une pièce.<br>Comprendre un système.<br>Le mettre à l'épreuve.</p></div>
-            <div class="drawer-label micro"><span>Choisir un dossier</span><span>01—07</span></div>
-            <nav class="dossier-list" aria-label="Dossiers de projets">
-              <a class="dossier-link" id="tab-matra" href="#dossier-matra"><span class="number">01</span><span class="name">Solder Pen</span><span class="arrow" aria-hidden="true">↗</span></a>
-              <a class="dossier-link" id="tab-robafis" href="#dossier-robafis"><span class="number">02</span><span class="name">RobAFIS</span><span class="arrow" aria-hidden="true">↗</span></a>
-              <a class="dossier-link" id="tab-nerf" href="#dossier-nerf"><span class="number">03</span><span class="name">Nerf · CATIA V5</span><span class="arrow" aria-hidden="true">↗</span></a>
-              <a class="dossier-link" id="tab-tn06" href="#dossier-tn06"><span class="number">04</span><span class="name">Cric hydraulique</span><span class="arrow" aria-hidden="true">↗</span></a>
-              <a class="dossier-link" id="tab-am25" href="#dossier-am25"><span class="number">05</span><span class="name">Taipei 101</span><span class="arrow" aria-hidden="true">↗</span></a>
-              <a class="dossier-link" id="tab-cardashboard" href="#dossier-cardashboard"><span class="number">06</span><span class="name">CarDashboard</span><span class="arrow" aria-hidden="true">↗</span></a>
-              <a class="dossier-link" id="tab-training" href="#dossier-training"><span class="number">07</span><span class="name">Training Tracker</span><span class="arrow" aria-hidden="true">↗</span></a>
-            </nav>
-            <p class="drawer-foot">Des projets, des pièces, du terrain.</p>
-          </aside>
-          <div class="sheets">
-            <article class="sheet pen" id="dossier-matra" aria-labelledby="matra-title">
-              <div class="specimen" id="stage-matra">
-                <div class="sheet-heading"><p class="micro">01 / Outillage · Matra Électronique × UTC</p><h2 id="matra-title">Solder Pen.</h2></div>
-                <span class="plate-no" aria-hidden="true">01</span>
-                <img class="pen-image" src="solder_pen.png" width="1208" height="288" alt="Modèle CATIA du Solder Pen, outil manuel d'apport de fil pour le brasage">
-                <div class="annotation"><strong>La conception au bout des doigts.</strong><span>Du besoin opérateur au prototype.</span></div>
-              </div>
-              <div class="stage-controls"><p class="stage-caption micro">Modèle CAO / vue d'ensemble</p><button class="detail-button" type="button" aria-controls="stage-matra" aria-pressed="false" data-detail>+ Examiner le détail</button></div>
-              <div class="case-info">
-                <div><h3>Un outil pensé pour le geste.</h3><p>Concevoir un outillage d'apport de fil pour le brasage manuel de cartes électroniques. Partir du besoin, construire l'analyse fonctionnelle, puis donner forme à un prototype.</p></div>
-                <div class="case-meta"><dl><dt>Avec</dt><dd>Tristan Marquet · JE UTC</dd><dt>Pratique</dt><dd>FAST · CATIA V5 · Prototypage 3D</dd><dt>Période</dt><dd>Déc. 2025 — Mai 2026</dd></dl><a class="read-case" href="matra.html">Voir la démarche <span aria-hidden="true">↗</span></a></div>
-              </div>
-            </article>
-
-            <article class="sheet robot" id="dossier-robafis" aria-labelledby="robafis-title">
-              <div class="specimen" id="stage-robafis">
-                <div class="sheet-heading"><p class="micro">02 / Robotique · Concours national</p><h2 id="robafis-title">RobAFIS.</h2></div>
-                <span class="plate-no" aria-hidden="true">02</span>
-                <div class="award">Prix de<br>l'Innovation<small>AFIS · TOULOUSE · 2026</small></div>
-                <img src="robafis_img1.png" width="645" height="964" alt="Le robot RobAFIS de l'équipe BACAR, assemblé pour le concours" loading="lazy">
-              </div>
-              <div class="stage-controls"><p class="stage-caption micro">Robot de l'équipe BACAR / photographie</p><button class="detail-button" type="button" aria-controls="stage-robafis" aria-pressed="false" data-detail>+ Examiner le détail</button></div>
-              <div class="case-info"><div><h3>Faire fonctionner l'ensemble.</h3><p>Un robot autonome, une équipe, treize écoles en compétition. Mon rôle : coordonner l'intégration, la vérification et la validation pour relier les sous-systèmes à la mission.</p></div><div class="case-meta"><dl><dt>Équipe</dt><dd>BACAR · UTC</dd><dt>Pratique</dt><dd>Ingénierie système · IVV · V&amp;V</dd><dt>Période</dt><dd>Sept. 2025 — Janv. 2026</dd></dl><a class="read-case" href="robafis.html">Voir la revue de projet <span aria-hidden="true">↗</span></a></div></div>
-            </article>
-
-            <article class="sheet nerf" id="dossier-nerf" aria-labelledby="nerf-title">
-              <div class="specimen" id="stage-nerf">
-                <div class="sheet-heading"><p class="micro">03 / Rétro-conception · UTC</p><h2 id="nerf-title">Sous la<br>coque.</h2></div><span class="plate-no" aria-hidden="true">03</span>
-                <img src="nerf/hero.png" width="1074" height="522" alt="Assemblage CATIA du Nerf Rider CS-35 avec son mécanisme visible" loading="lazy">
-              </div>
-              <div class="stage-controls"><p class="stage-caption micro">Nerf Rider CS-35 / assemblage CATIA V5</p><button class="detail-button" type="button" aria-controls="stage-nerf" aria-pressed="false" data-detail>+ Examiner le détail</button></div>
-              <div class="case-info"><div><h3>Démonter pour comprendre. Modéliser pour reconstruire.</h3><p>Reconstituer un objet existant sous CATIA V5 : mesures, squelette, surfaces complexes et assemblage. La cohérence du modèle se joue dans les relations entre les pièces.</p></div><div class="case-meta"><dl><dt>Avec</dt><dd>Damien Guichon · UTC P24</dd><dt>Pratique</dt><dd>Surfacique · Métrologie · Assemblage</dd></dl><a class="read-case" href="nerf.html">Explorer le modèle <span aria-hidden="true">↗</span></a></div></div>
-            </article>
-
-            <article class="sheet jack" id="dossier-tn06" aria-labelledby="tn06-title">
-              <div class="specimen" id="stage-tn06">
-                <div class="sheet-heading"><p class="micro">04 / Statique · UV TN06</p><h2 id="tn06-title">Lever la charge.</h2></div><span class="plate-no" aria-hidden="true">04</span>
-                <img src="tn06_img1.png" width="652" height="394" alt="Cric hydraulique utilisé pour l'étude de statique TN06" loading="lazy">
-              </div>
-              <div class="stage-controls"><p class="stage-caption micro">Cric hydraulique / support de l'étude</p><button class="detail-button" type="button" aria-controls="stage-tn06" aria-pressed="false" data-detail>+ Examiner le détail</button></div>
-              <div class="case-info"><div><h3>Suivre l'effort, du levier à la charge.</h3><p>Étudier les sept solides d'un cric hydraulique. Confronter schéma cinématique, résolution analytique et graphique du PFS 3D, puis validation expérimentale.</p></div><div class="case-meta"><dl><dt>Avec</dt><dd>Lucas Arulnadin · Damien Guichon</dd><dt>Pratique</dt><dd>Statique 3D · Hydraulique · Essais</dd><dt>Période</dt><dd>UTC · 2023</dd></dl><a class="read-case" href="tn06.html">Lire l'étude <span aria-hidden="true">↗</span></a></div></div>
-            </article>
-
-            <article class="sheet tower" id="dossier-am25" aria-labelledby="am25-title">
-              <div class="specimen">
-                <div class="sheet-heading"><p class="micro">05 / Dynamique des structures · UV AM25</p><h2 id="am25-title">Tenir debout.</h2></div><span class="plate-no" aria-hidden="true">05</span>
-                <svg class="tower-diagram" viewBox="0 0 430 370" fill="none" role="img" aria-label="Schéma de principe : un pendule suspendu à l'intérieur d'une tour amortit les vibrations">
-                  <g stroke="currentColor" stroke-width="1.4"><path d="M135 335H300M153 335V270H163L157 236H174L168 202H185L179 168H196L190 134H207L201 100H230V70H243V100H263L257 134H274L268 168H285L279 202H296L290 236H307L301 270H310V335"/><path d="M218 70V50H256V70M237 50V22M224 168H263M224 169L245 214M263 169L245 214"/><path d="M96 62V333M90 62H102M90 333H102M116 332H139" stroke-dasharray="3 4"/><circle cx="245" cy="224" r="22" fill="#bc3b20" stroke="#bc3b20"/><path d="M271 224H370M366 218L374 224L366 230"/><path d="M58 166H133M121 160L133 166L121 172M50 186H132M120 180L132 186L120 192"/></g>
-                  <g fill="currentColor" font-family="monospace" font-size="11"><text x="66" y="247" transform="rotate(-90 66 247)">509 m</text><text x="310" y="211">660 t</text><text x="278" y="358" font-size="9">SCHÉMA DE PRINCIPE</text></g>
-                </svg>
-                <div class="annotation"><strong>Une masse contre le mouvement.</strong><span>Le pendule anti-vibratoire de Taipei 101.</span></div>
-              </div>
-              <div class="stage-controls"><p class="stage-caption micro">Rayleigh-Ritz / Éléments finis / Amortissement</p></div>
-              <div class="case-info"><div><h3>Du modèle simplifié à la structure réelle.</h3><p>Caractériser la réponse dynamique d'une tour de 509 mètres. Comparer une modélisation MATLAB et des éléments finis Abaqus pour étudier l'effet du pendule de 660 tonnes.</p></div><div class="case-meta"><dl><dt>Avec</dt><dd>Adama Thiam · Mounia Bellahcen</dd><dt>Pratique</dt><dd>MATLAB · Abaqus · Dynamique</dd><dt>Période</dt><dd>UTC · Automne 2025</dd></dl><a class="read-case" href="am25.html">Ouvrir les analyses <span aria-hidden="true">↗</span></a></div></div>
-            </article>
-
-            <article class="sheet dashboard" id="dossier-cardashboard" aria-labelledby="cardashboard-title">
-              <div class="specimen" id="stage-cardashboard">
-                <div class="sheet-heading"><p class="micro">06 / Projet personnel · SwiftUI</p><h2 id="cardashboard-title">CarDashboard.</h2></div><span class="plate-no" aria-hidden="true">06</span>
-                <img src="cardashboard_ipad.png" width="1668" height="2420" alt="Capture de CarDashboard sur iPad : emplacement Waze, musique, météo et calendrier" loading="lazy">
-                <div class="annotation"><strong>iPhone → iPad</strong><span>Capture, encodage vidéo et transmission pair-à-pair.</span></div>
-              </div>
-              <div class="stage-controls"><p class="stage-caption micro">Interface réelle / état avant connexion</p><button class="detail-button" type="button" aria-controls="stage-cardashboard" aria-pressed="false" data-detail>+ Examiner le détail</button></div>
-              <div class="case-info"><div><h3>Construire le tableau de bord dont j'avais besoin.</h3><p>Transformer un iPad en dashboard embarqué : mirroring de Waze depuis l'iPhone, musique, météo et appels rapides. Le flux vidéo passe directement entre les appareils.</p></div><div class="case-meta"><dl><dt>Pratique</dt><dd>SwiftUI · ReplayKit · H.264</dd><dt>Code</dt><dd>Open source · Projet personnel</dd><dt>Période</dt><dd>2026</dd></dl><a class="read-case" href="cardashboard.html">Voir le fonctionnement <span aria-hidden="true">↗</span></a></div></div>
-            </article>
-
-            <article class="sheet training" id="dossier-training" aria-labelledby="training-title">
-              <div class="specimen">
-                <div class="sheet-heading"><p class="micro">07 / Projet personnel · Application web</p><h2 id="training-title">Répéter.<br>Progresser.</h2></div><span class="plate-no" aria-hidden="true">07</span>
-                <div class="training-map" aria-label="Parcours de suivi d'entraînement"><div class="training-step"><span>01 / SAISIR</span><b>La séance.</b></div><div class="training-step"><span>02 / RELIRE</span><b>L'historique.</b></div><div class="training-step"><span>03 / SUIVRE</span><b>Les records.</b></div></div>
-                <span class="micro-badge">Training Tracker · En cours</span>
-              </div>
-              <div class="stage-controls"><p class="stage-caption micro">Course / Musculation / Street workout</p></div>
-              <div class="case-info"><div><h3>Garder une trace de l'effort.</h3><p>Une application pour saisir mes entraînements, retrouver l'historique et suivre mes statistiques et records personnels. Un outil que je développe à partir de ma pratique sportive.</p></div><div class="case-meta"><dl><dt>Pratique</dt><dd>JavaScript · Supabase · PWA</dd><dt>Accès</dt><dd>Espace personnel, connexion requise</dd></dl><a class="read-case" href="training.html">Ouvrir l'application <span aria-hidden="true">↗</span></a></div></div>
-            </article>
+    </header>
+    <main id="main">
+      <section id="gallery">
+        <div class="row">
+          <h1>Les <i>projets</i><sup>8</sup></h1>
+          <div class="views">
+            <button aria-label="Galerie" aria-pressed="true" id="grid">
+              <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+                <path d="M1 1h7v7H1zM10 1h7v7h-7zM1 10h7v7H1zM10 10h7v7h-7z" /></svg
+              ><span>Galerie</span></button
+            ><button id="list" aria-label="Liste" aria-pressed="false">
+              <svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M1 3h16M1 9h16M1 15h16" /></svg
+              ><span>Liste</span>
+            </button>
           </div>
         </div>
+        <div id="works"></div>
       </section>
-
-      <section class="view folio" id="experience" aria-labelledby="experience-title">
-        <div class="folio-heading"><div><span class="micro">02 / Le parcours</span><h2 id="experience-title">Apprendre au contact<br>du réel.</h2></div><p class="folio-intro">De la construction navale au Brésil à la production aéronautique en France. Une formation mécanique à l'UTC et une même envie : comprendre comment les choses se fabriquent.</p></div>
-        <div class="record-grid">
-          <div><p class="record-heading micro">Terrain / Expérience</p>
-            <div class="record"><time>2024—2026</time><div><h3>Safran Aircraft Engines</h3><p>Apprenti ingénieur, Châtellerault. Performance industrielle, amélioration continue et digitalisation des processus de production.</p></div></div>
-            <div class="record"><time>2026</time><div><h3>Matra Électronique</h3><p>Conception d'outillage dans le cadre d'une prestation JE UTC. Du cadrage fonctionnel au prototype.</p></div></div>
-            <div class="record"><time>Été 2022</time><div><h3>ICN · Itaguaí, Brésil</h3><p>Stage ouvrier en construction navale. Immersion au sein d'un chantier de production industrielle lourde.</p></div></div>
+      <article class="page" hidden id="detail"></article>
+      <section class="page" hidden id="bio">
+        <a href="#projets" class="back"
+          ><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12H22M13 3L22 12 13 21" />
+          </svg>
+          Tous les projets</a
+        >
+        <div class="lead">
+          <div>
+            <div class="meta">Parcours</div>
+            <h1>Clément <i>Balcon</i></h1>
+            <p class="intro">Du Brésil au Finistère, en passant par Compiègne et Châtellerault.</p>
           </div>
-          <div><p class="record-heading micro">Méthodes / Formation</p>
-            <div class="record"><time>2024—2026</time><div><h3>UTC · Filière PIL</h3><p>Production Intégrée et Logistique, en alternance. Gestion de production, Lean, statistiques et performance industrielle.</p></div></div>
-            <div class="record"><time>2022—2024</time><div><h3>UTC · Conception mécanique</h3><p>Tronc commun puis cycle ingénieur : résistance des matériaux, conception et transmission des efforts.</p></div></div>
-            <div class="record"><time>2017—2021</time><div><h3>Rio de Janeiro &amp; Kota Kinabalu</h3><p>Lycée Molière, bac maths et physique-chimie ; auparavant, Sayfol International School en Malaisie.</p></div></div>
-          </div>
+          <div class="art phare" role="img" aria-label="Illustration de la côte bretonne"></div>
         </div>
-        <details id="skills"><summary>La boîte à outils — compétences et projets associés</summary><div class="more-content"><div><h3>Concevoir &amp; simuler</h3><p><a href="#dossier-nerf" data-project-link>CATIA V5 : Nerf</a> · <a href="#dossier-matra" data-project-link>Solder Pen</a><br>CREO · SolidWorks · Onshape<br><a href="#dossier-am25" data-project-link>MATLAB &amp; Abaqus : Taipei 101</a></p></div><div><h3>Piloter &amp; analyser</h3><p>Lean · DMAIC · AMDEC · SAP<br>Python · VBA · Power BI · Power Query<br>Performance industrielle chez Safran.</p></div><div><h3>Intégrer &amp; développer</h3><p><a href="#dossier-robafis" data-project-link>IVV &amp; V&amp;V : RobAFIS</a><br><a href="#dossier-cardashboard" data-project-link>SwiftUI : CarDashboard</a><br>HTML · CSS · JavaScript · Conduite de projet</p></div></div></details>
-        <details><summary>En dehors de l'atelier — engagements associatifs</summary><div class="more-content"><div><h3>Responsable &amp; coach · Futsal UTC</h3><p>Fév. 2024 — Fév. 2026. Entraînements, compétitions FFSU et coordination avec le service des sports.</p></div><div><h3>Secrétaire · Soirée des Finaux</h3><p>Janv. 2025 — Fév. 2026. Administration et logistique d'un événement réunissant 1 400 étudiants en 2025.</p></div><div><h3>Trésorier · UTC Service des Sports</h3><p>Depuis juillet 2025. Suivi d'un budget associatif à cinq chiffres et relations partenaires.</p></div></div></details>
-        <div class="profile-note"><img src="photo.png" width="1024" height="1536" alt="Clément Balcon" loading="lazy"><p><strong>Trois langues, plusieurs terrains.</strong>Français natif · Português C1 · English C1, IELTS</p></div>
-      </section>
-
-      <section class="view folio direction" id="projet" aria-labelledby="projet-title">
-        <div class="direction-header"><div class="direction-title"><span class="micro">03 / Le cap · Mécanique de précision</span><h2 id="projet-title">L'ingénierie.<br>Le geste.<br><em>La transmission.</em></h2><span class="micro">MECA V.A / Finistère</span></div><div class="direction-copy"><p>Mon objectif est de rejoindre <strong>MECA V.A</strong>, l'entreprise de mécanique de précision fondée par mon grand-père, aujourd'hui dirigée par mon oncle.</p><p>Comprendre les méthodes industrielles, apprendre à tourner et à fraiser, puis apporter ces deux regards à une PME qui travaille en petites séries.</p><span class="micro">Un parcours en trois étapes ↓</span></div></div>
-        <div class="route"><div class="route-item"><span class="micro">Sept. — Nov. 2026</span><h3>Transmettre<br>chez Safran.</h3><p>Assurer la transition avec mon successeur et transmettre la connaissance des processus de production.</p></div><div class="route-item"><span class="micro">Nov. 2026 — mi-2027</span><h3>Apprendre<br>le geste.</h3><p>Formation de tourneur-fraiseur au Pôle Formation UIMM Bretagne. Construire la maîtrise technique en atelier.</p></div><div class="route-item"><span class="micro">À partir de mi-2027</span><h3>Développer<br>MECA V.A.</h3><p>Rejoindre mon oncle, appliquer les méthodes industrielles, digitaliser les tâches répétitives et accompagner le développement de l'entreprise.</p></div></div>
+        <div class="copy">
+          <p class="opening">
+            Mon grand-père a fondé MECA V.A dans le Finistère. Aujourd’hui, mon oncle dirige l’entreprise.
+            C’est là que j’aimerais poursuivre mon parcours.
+          </p>
+          <h2>Premiers pas au Brésil</h2>
+          <p>
+            À l’été 2022, j’ai découvert la construction navale pendant un stage ouvrier chez ICN, à Itaguaí.
+            Cette première expérience industrielle a précédé mon arrivée à l’Université de technologie de
+            Compiègne.
+          </p>
+          <h2>De Compiègne à Châtellerault</h2>
+          <p>
+            À l’UTC, j’ai étudié la conception mécanique, puis la production intégrée et la logistique. De
+            2024 à 2026, mon apprentissage chez Safran Aircraft Engines m’a permis de travailler sur
+            l’amélioration et la numérisation des processus de production.
+          </p>
+          <h2>La suite, dans le <em>Finistère</em></h2>
+          <p>
+            Mon objectif est d’apprendre le tournage et le fraisage pour réunir, dans l’atelier familial, la
+            pratique de l’usinage et l’expérience acquise en production.
+          </p>
+        </div>
       </section>
     </main>
-
-    <footer class="footer" id="contact"><p class="micro">Clément Balcon<br>Conception / Production / Expérimentation</p><div class="footer-links"><a href="mailto:clement.balcon29@gmail.com">Écrire un mail ↗</a><a href="https://www.linkedin.com/in/cl%C3%A9ment-balcon" target="_blank" rel="noopener">LinkedIn ↗</a><a class="play-link" id="sandbox" href="sandbox.html">Après l'atelier : zone de combat ↗</a></div></footer>
-    <p class="sr-only" id="selection-status" aria-live="polite"></p>
-    <noscript><p>L'atelier, les dossiers, le parcours et le cap sont affichés à la suite. Les objets de l'atelier et les liens « Voir la démarche » ouvrent les pages complètes de chaque projet.</p></noscript>
-  </div>
-
-  <script>
-    (() => {
-      const views = [...document.querySelectorAll('.view')];
-      const sheets = [...document.querySelectorAll('.sheet')];
-      const tabs = [...document.querySelectorAll('.dossier-link')];
-      const viewLinks = [...document.querySelectorAll('.view-link')];
-      const list = document.querySelector('.dossier-list');
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const small = window.matchMedia('(max-width: 740px)');
-      const projectIds = ['matra', 'robafis', 'nerf', 'tn06', 'am25', 'cardashboard', 'training'];
-      let project = 'dossier-matra';
-      let currentView = 'atelier';
-      let focusedObject = null;
-
-      function highlightObject(id, moveFocus) {
-        if (focusedObject) {
-          document.querySelectorAll('[data-hotspot="' + focusedObject + '"]').forEach(el => el.classList.remove('is-focused'));
-        }
-        focusedObject = id;
-        const targets = [...document.querySelectorAll('[data-hotspot="' + id + '"]')];
-        targets.forEach(el => el.classList.add('is-focused'));
-        if (moveFocus) {
-          const visibleTarget = targets.find(el => el.getClientRects().length > 0);
-          visibleTarget?.focus({ preventScroll: true });
-        }
-      }
-
-      list.setAttribute('role', 'tablist');
-      tabs.forEach(tab => {
-        const id = tab.hash.slice(1);
-        tab.setAttribute('role', 'tab');
-        tab.setAttribute('aria-controls', id);
-      });
-      sheets.forEach(sheet => {
-        sheet.setAttribute('role', 'tabpanel');
-        sheet.setAttribute('aria-labelledby', 'tab-' + sheet.id);
-        sheet.tabIndex = 0;
-      });
-
-      function orientation() {
-        list.setAttribute('aria-orientation', small.matches ? 'horizontal' : 'vertical');
-      }
-      orientation();
-      small.addEventListener('change', orientation);
-
-      function show(id, announce = false) {
-        const aliases = { work: 'projects', path: 'experience', about: 'experience', hero: 'atelier', 'jet-hero': 'atelier' };
-        const target = aliases[id] || id;
-        if (projectIds.includes(target)) {
-          currentView = 'atelier';
-          highlightObject(target, announce);
-        } else if (sheets.some(sheet => sheet.id === target)) {
-          project = target;
-          currentView = 'projects';
-        } else if (target === 'skills') {
-          currentView = 'experience';
-          document.getElementById('skills').open = true;
-        } else if (views.some(view => view.id === target)) {
-          currentView = target;
-        } else if (!target) {
-          currentView = 'atelier';
-        } else {
-          return;
-        }
-        views.forEach(view => { view.hidden = view.id !== currentView; });
-        // Plein écran uniquement sur l'atelier ; toute autre navigation (y compris
-        // revenir sur "01 L'atelier" depuis un autre onglet) le réactive — l'état
-        // du bouton ✕ ne "colle" jamais au-delà de la navigation suivante.
-        document.body.classList.toggle('atelier-immersive', currentView === 'atelier');
-        sheets.forEach(sheet => { sheet.hidden = sheet.id !== project; });
-        tabs.forEach(tab => {
-          const selected = tab.hash === '#' + project;
-          tab.setAttribute('aria-selected', String(selected));
-          tab.tabIndex = selected ? 0 : -1;
-        });
-        viewLinks.forEach(link => {
-          if (link.dataset.view === currentView) link.setAttribute('aria-current', 'page');
-          else link.removeAttribute('aria-current');
-        });
-        if (small.matches && currentView === 'projects') {
-          const active = tabs.find(tab => tab.hash === '#' + project);
-          list.scrollLeft = Math.max(0, active.offsetLeft - list.offsetLeft - list.clientWidth / 3);
-        }
-        const visible = document.getElementById(currentView === 'projects' ? project : currentView);
-        if (!reduced.matches && announce) {
-          visible.classList.remove('is-entering');
-          void visible.offsetWidth;
-          visible.classList.add('is-entering');
-        }
-        if (announce) document.getElementById('selection-status').textContent =
-          projectIds.includes(target) ? 'Objet : ' + document.querySelector('[data-hotspot="' + target + '"]').getAttribute('aria-label') :
-          currentView === 'projects' ? 'Dossier : ' + visible.querySelector('h2').textContent :
-          document.querySelector('.view-link[data-view="' + currentView + '"]').textContent.trim();
-      }
-
-      function navigate(id, focusTab = false) {
-        const next = '#' + id;
-        if (location.hash !== next) history.pushState(null, '', next);
-        show(id, true);
-        if (focusTab) tabs.find(tab => tab.hash === next)?.focus({ preventScroll: true });
-      }
-
-      [...tabs, ...viewLinks, ...document.querySelectorAll('[data-project-link], [data-view-link]')].forEach(link => {
-        link.addEventListener('click', event => {
-          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          navigate(link.hash.slice(1), link.hasAttribute('data-project-link'));
-          if (link.hasAttribute('data-project-link')) document.getElementById('projects').scrollIntoView({ block: 'start' });
-        });
-      });
-
-      list.addEventListener('keydown', event => {
-        const index = tabs.indexOf(event.target);
-        if (index < 0) return;
-        let next = index;
-        if (event.key === 'Home') next = 0;
-        else if (event.key === 'End') next = tabs.length - 1;
-        else if (event.key === (small.matches ? 'ArrowRight' : 'ArrowDown')) next = (index + 1) % tabs.length;
-        else if (event.key === (small.matches ? 'ArrowLeft' : 'ArrowUp')) next = (index - 1 + tabs.length) % tabs.length;
-        else return;
-        event.preventDefault();
-        navigate(tabs[next].hash.slice(1), true);
-      });
-
-      document.querySelectorAll('[data-detail]').forEach(button => {
-        button.addEventListener('click', () => {
-          const detailed = button.getAttribute('aria-pressed') !== 'true';
-          button.setAttribute('aria-pressed', String(detailed));
-          button.textContent = detailed ? '− Revenir à l’ensemble' : '+ Examiner le détail';
-          document.getElementById(button.getAttribute('aria-controls')).classList.toggle('is-detail', detailed);
-        });
-      });
-      window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
-      window.addEventListener('popstate', () => show(location.hash.slice(1), true));
-      // Sortie ponctuelle du plein écran : réaffiche le header/nav sans changer de
-      // vue. Écrasé dès la prochaine navigation (voir le toggle dans show()) —
-      // volontaire, cliquer de nouveau sur "01 L'atelier" doit re-plein-écranner.
-      document.getElementById('atelier-fullscreen-exit')?.addEventListener('click', () => {
-        document.body.classList.remove('atelier-immersive');
-      });
-      show('atelier');
-      show(location.hash.slice(1), Boolean(location.hash));
-      document.documentElement.classList.add('js');
-
-      // Étiquette visible au survol/focus (pas seulement l'aria-label, qui ne sert
-      // qu'aux lecteurs d'écran) : nom de l'objet + discipline, comme demandé par le
-      // plan. Le texte affiché existe déjà dans le lien (nom accessible), pas
-      // uniquement dans cette étiquette. Les hotspots sont maintenant de vrais <a>
-      // positionnés en pourcentage par-dessus l'image (voir design/atelier/hotspots.json) —
-      // plus de <rect class="hit"> SVG imbriqué, le lien lui-même est la zone cliquable.
-      const stage = document.querySelector('.atelier-stage');
-      const tag = document.getElementById('atelier-tag');
-      if (stage && tag) {
-        document.querySelectorAll('.atelier-hotspot').forEach(hotspot => {
-          const reveal = () => {
-            const stageBox = stage.getBoundingClientRect();
-            const hotBox = hotspot.getBoundingClientRect();
-            tag.textContent = hotspot.getAttribute('aria-label');
-            tag.style.left = (hotBox.left - stageBox.left + hotBox.width / 2) + 'px';
-            tag.style.top = (hotBox.top - stageBox.top) + 'px';
-            tag.classList.add('is-visible');
-          };
-          const hide = () => tag.classList.remove('is-visible');
-          hotspot.addEventListener('mouseenter', reveal);
-          hotspot.addEventListener('mouseleave', hide);
-          hotspot.addEventListener('focus', reveal);
-          hotspot.addEventListener('blur', hide);
-        });
-      }
-
-      // Mode développeur : ?hotspots=1 affiche les contours, centres et identifiants
-      // des zones interactives de l'atelier (repère partagé image/liens en %, voir
-      // design/atelier/hotspots.json). Contours + identifiant en CSS ; le centre
-      // seul demande un point injecté ici.
-      if (new URLSearchParams(location.search).get('hotspots') === '1') {
-        document.body.classList.add('hotspot-debug');
-        document.querySelectorAll('.atelier-hotspot').forEach(hotspot => {
-          const dot = document.createElement('span');
-          dot.className = 'hotspot-debug-dot';
-          hotspot.appendChild(dot);
-        });
-      }
-    })();
-  </script>
-
-  <script type="module">
-    // Établi 3D — amélioration progressive au-dessus de l'image statique, sur
-    // desktop ET tactile (OrbitControls gère le glisser/pincer nativement, le
-    // raycasting marche pareil au tap qu'au clic — Pointer Events unifie les
-    // deux). N'active le rendu 3D que si : pas de préférence "mouvement réduit"
-    // ET WebGL + le modèle chargent sans erreur. Les images 2D restent dans
-    // le DOM pour préserver les dimensions de la scène et servir de repli.
-    // Le mount est un enfant direct de
-    // .atelier-stage (pas d'un wrap en particulier) : on choisit ci-dessous le
-    // wrap desktop ou mobile actuellement affiché, même repère que le CSS
-    // (max-width: 740px).
-    const loading = () => document.documentElement.classList.contains('atelier-loading');
-    const mount = document.getElementById('atelier3d-mount');
-    let renderer;
-    (async () => {
-      const small = window.matchMedia('(max-width: 740px)');
-      const wrap = document.querySelector(small.matches
-        ? '.atelier-scene-wrap.atelier-scene--mobile'
-        : '.atelier-scene-wrap.atelier-scene--desktop');
-      if (!wrap || !mount || !loading()) return;
-
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reducedMotion) return;
-
-      function webglAvailable() {
-        try {
-          const c = document.createElement('canvas');
-          return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
-        } catch { return false; }
-      }
-      if (!webglAvailable()) return;
-
-      // Un seul lien réel par objet fait foi (data-hotspot="matra" → obj_matra dans
-      // le modèle) — pas de carte séparée à maintenir en double.
-      const anchors = {};
-      wrap.querySelectorAll('.atelier-hotspot[data-hotspot]').forEach(a => {
-        anchors['obj_' + a.dataset.hotspot] = a;
-      });
-
-      const [THREE, { OrbitControls }, { GLTFLoader }] = await Promise.all([
-        import('three'),
-        import('three/addons/controls/OrbitControls.js'),
-        import('three/addons/loaders/GLTFLoader.js'),
-      ]);
-      if (!loading()) return; // Le délai a expiré, conserver la vue 2D.
-      const gltf = await new GLTFLoader().loadAsync('assets/atelier3d/atelier_scene.glb');
-      if (!loading()) return;
-      renderer = new THREE.WebGLRenderer({ antialias: true });
-
-      const scene = new THREE.Scene();
-      const BG = 0x1c1712; // même brun que le fond de .atelier-stage : pas de coupure visible
-      scene.background = new THREE.Color(BG);
-      scene.fog = new THREE.Fog(BG, 5, 15);
-
-      const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 100);
-      camera.position.set(0, 2.9, 6.4);
-
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      mount.appendChild(renderer.domElement);
-
-      function resize() {
-        const w = mount.clientWidth, h = mount.clientHeight;
-        if (!w || !h) return;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      }
-
-      const controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.08;
-      controls.minDistance = 1.5;
-      controls.maxDistance = 8.5; // zoom volontairement borné : on reste près de l'établi éclairé
-      controls.maxPolarAngle = Math.PI * 0.49;
-      controls.target.set(0, 0.75, 0);
-
-      const key = new THREE.DirectionalLight(0xd9dee8, 0.9);
-      key.position.set(3, 5, 2);
-      scene.add(key);
-      const fill = new THREE.DirectionalLight(0x8fa0c0, 0.35);
-      fill.position.set(-3, 2, -2);
-      scene.add(fill);
-      scene.add(new THREE.AmbientLight(0xffffff, 0.28));
-
-      const lampSpot = new THREE.SpotLight(0xfff3d6, 6.5, 9, Math.PI * 0.24, 0.65, 0);
-      lampSpot.position.set(0, 2.2, -0.1);
-      lampSpot.target.position.set(0, 0.75, 0);
-      scene.add(lampSpot, lampSpot.target);
-
-      const OUTLINE_MAT = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide });
-      const OUTLINE_SCALE = 1.12;
-      function setOutline(group, on) {
-        if (on) {
-          if (group.outlineMeshes) return;
-          group.outlineMeshes = group.meshes.map(m => {
-            const o = new THREE.Mesh(m.geometry, OUTLINE_MAT);
-            o.scale.setScalar(OUTLINE_SCALE);
-            m.add(o);
-            return o;
-          });
-        } else if (group.outlineMeshes) {
-          group.outlineMeshes.forEach(o => o.parent && o.parent.remove(o));
-          group.outlineMeshes = null;
-        }
-      }
-
-      scene.add(gltf.scene);
-      const clickable = Object.keys(anchors).map(name => {
-        const root = gltf.scene.getObjectByName(name);
-        if (!root) return null;
-        const meshes = [];
-        root.traverse(n => { if (n.isMesh) meshes.push(n); });
-        return { name, root, meshes };
-      }).filter(Boolean);
-      if (!clickable.length) throw new Error('aucun objet obj_* trouvé dans le modèle');
-
-      // Dimensionner le canevas avant le premier rendu.
-      mount.hidden = false;
-      resize();
-
-      // Focus clavier (Tab) sur un hotspot réel = même contour blanc qu'au survol
-      // souris — remplace le rectangle 2D (masqué en 3D, voir la règle CSS) par un
-      // retour visuel qui a un sens dans la scène.
-      clickable.forEach((group) => {
-        const anchor = anchors[group.name];
-        if (!anchor) return;
-        anchor.addEventListener('focus', () => setOutline(group, true));
-        anchor.addEventListener('blur', () => setOutline(group, false));
-      });
-
-      const raycaster = new THREE.Raycaster();
-      const pointer = new THREE.Vector2();
-      let hovered = null;
-
-      function allMeshes() {
-        return clickable.flatMap(c => c.meshes.map(m => ({ mesh: m, group: c })));
-      }
-      function updatePointer(clientX, clientY) {
-        const r = renderer.domElement.getBoundingClientRect();
-        pointer.x = ((clientX - r.left) / r.width) * 2 - 1;
-        pointer.y = -((clientY - r.top) / r.height) * 2 + 1;
-      }
-      function pickGroup() {
-        raycaster.setFromCamera(pointer, camera);
-        const entries = allMeshes();
-        const hits = raycaster.intersectObjects(entries.map(e => e.mesh), false);
-        if (!hits.length) return null;
-        return entries.find(e => e.mesh === hits[0].object)?.group || null;
-      }
-
-      renderer.domElement.addEventListener('mousemove', e => {
-        updatePointer(e.clientX, e.clientY);
-        const group = pickGroup();
-        if (group !== hovered) {
-          if (hovered) setOutline(hovered, false);
-          hovered = group;
-          mount.classList.toggle('hovering', !!group);
-          renderer.domElement.style.cursor = group ? 'pointer' : 'grab';
-          if (group) setOutline(group, true);
-        }
-      });
-
-      let downPos = null;
-      renderer.domElement.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
-      renderer.domElement.addEventListener('pointerup', e => {
-        if (!downPos) return;
-        const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-        downPos = null;
-        if (moved > 6) return; // c'était un glissé (rotation), pas un clic
-        updatePointer(e.clientX, e.clientY);
-        const group = pickGroup();
-        if (group) anchors[group.name].click(); // même lien réel que le mode 2D/clavier
-      });
-
-      function animate() {
-        controls.update();
-        renderer.render(scene, camera);
-        requestAnimationFrame(animate);
-      }
-      const ro = new ResizeObserver(resize);
-      ro.observe(mount);
-      animate();
-      mount.parentElement.classList.add('atelier-3d-active');
-    })().catch(err => {
-      console.warn('Établi 3D indisponible, retour à la vue 2D', err);
-      if (mount) mount.hidden = true;
-      renderer?.dispose();
-    }).finally(() => {
-      clearTimeout(atelierTimeout);
-      document.documentElement.classList.remove('atelier-loading');
-    });
-  </script>
-</body>
+    <footer id="contact">
+      <div class="details">
+        <h2>On en <i>parle ?</i></h2>
+        <div class="footerLinks">
+          <a href="mailto:clement.balcon29@gmail.com">clement.balcon29@gmail.com</a
+          ><a href="https://www.linkedin.com/in/cl%C3%A9ment-balcon">LinkedIn ↗</a>
+        </div>
+      </div>
+      <div class="details">
+        <span>© Clément Balcon 2026</span><button onclick="window.scrollTo(0,0)">Haut de page ↑</button>
+      </div>
+    </footer>
+    <noscript><iframe id="studio" src="atelier.html" title="L’atelier de Clément Balcon"></iframe></noscript>
+    <script src="assets/portfolio/portfolio.js"></script>
+  </body>
 </html>

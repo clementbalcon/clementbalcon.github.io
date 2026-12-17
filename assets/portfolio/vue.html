@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Escalier inox en 3D</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        height: 100vh;
+        color: #53473f;
+        font: 16px/1.5 system-ui;
+        text-align: center;
+      }
+      #wait {
+        position: absolute;
+        max-width: 85%;
+      }
+      canvas {
+        display: block;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./three/three.module.js",
+          "three/addons/controls/OrbitControls.js": "./three/OrbitControls.js",
+          "three/addons/loaders/GLTFLoader.js": "./three/GLTFLoader.js",
+          "three/addons/utils/BufferGeometryUtils.js": "./three/BufferGeometryUtils.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="wait">Chargement de la vue 3D…</div>
+    <script type="module" src="./vue.js"></script>
+  </body>
+</html>
