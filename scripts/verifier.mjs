@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { projects } from '../contenu/projets.mjs';
 import { objets } from '../contenu/atelier.mjs';
-import { favicon, icones, signature } from './identite.mjs';
+import { favicon, icones, rouge, signature } from './identite.mjs';
 import { fiche } from './fiche.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
@@ -12,6 +12,8 @@ const read = (file) => readFileSync(file, 'utf8');
 const accueil = read('index.html');
 assert(accueil.includes(icones()) && accueil.includes(signature));
 assert.equal(read('favicon.svg'), favicon);
+assert(read('assets/portfolio/portfolio.css').includes('--accent: ' + rouge + ';'), 'Accent des fiches');
+assert(read('assets/portfolio/vue.html').includes('color: ' + rouge + ';'), 'Accent de la vue 3D');
 for (const [file, taille] of [
   ['favicon-32.png', 32],
   ['apple-touch-icon-portfolio.png', 180],

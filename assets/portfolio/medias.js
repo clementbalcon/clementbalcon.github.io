@@ -65,7 +65,7 @@
         if (panel.hidden || !panel.dataset.model || panel.querySelector('iframe')) return;
         const frame = document.createElement('iframe');
         frame.title = mode.textContent.trim() + ' · ' + document.querySelector('h1').textContent.trim();
-        frame.src = '../assets/portfolio/vue.html?v=studio2#' + panel.dataset.model;
+        frame.src = '../assets/portfolio/vue.html?v=cb2#' + panel.dataset.model;
         panel.querySelector('figure').prepend(frame);
       });
       if (controls) controls.hidden = photos.hidden;
