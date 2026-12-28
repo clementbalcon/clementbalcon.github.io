@@ -55,7 +55,7 @@ for (const p of projects) {
   assert.equal((page.match(/<img /g) || []).length, p.media.length + Number(p.id === 'escalier'));
   assert(!page.includes('Projet suivant') && !page.includes('Tous les projets'));
   const vues = [...page.matchAll(/data-model="([^"]+)"/g)];
-  const attendues = ['nerf', 'solder'].includes(p.id) ? [] : p.id === 'taipei' ? [p.id, 'pendule'] : [p.id];
+  const attendues = p.id === 'nerf' ? [] : p.id === 'taipei' ? [p.id, 'pendule'] : [p.id];
   assert.deepEqual(
     vues.map(([, id]) => id),
     attendues,

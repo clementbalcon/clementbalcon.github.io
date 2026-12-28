@@ -43,6 +43,10 @@
         padding: 8px 11px;
         min-height: 36px;
       }
+      #rotation {
+        left: 12px;
+        right: auto;
+      }
       button:hover {
         color: #ef333b;
       }
@@ -59,7 +63,8 @@
     </script>
   </head>
   <body>
-    <button hidden>Recentrer</button>
+    <button id="recentre" hidden>Recentrer</button>
+    <button id="rotation" hidden></button>
     <div id="wait">Chargement de la vue 3D…</div>
     <script>
       // Les images et les plans de la fiche restent accessibles si un module ne charge pas.
@@ -71,6 +76,6 @@
         }
       }, 12000);
     </script>
-    <script type="module" src="./vue.js?v=studio2"></script>
+    <script type="module" src="./vue.js?v=rotation1"></script>
   </body>
 </html>

@@ -12,7 +12,7 @@ L’atelier est aussi consultable en image fixe si le navigateur n’autorise pa
 
 Chaque fiche reprend le fond sombre de l’atelier et les mêmes rubriques dans le même ordre. « Objectif », « Réalisation » et « Résultat » résument le projet. « Détails du projet » donne accès au contexte, à l’équipe et aux explications techniques. Les documents et les liens disponibles restent visibles même lorsque les détails sont repliés.
 
-Sur ordinateur, le visuel reste à gauche pendant la lecture. Sur téléphone, il se place sous le titre. Six projets s’ouvrent sur une vue 3D quand le navigateur le permet. Avec la réduction des animations, une image s’affiche en premier. Les fiches du Nerf et du Solder Pen utilisent les vues de conception d’origine.
+Sur ordinateur, le visuel reste à gauche pendant la lecture. Sur téléphone, il se place sous le titre. Sept projets s’ouvrent sur une vue 3D quand le navigateur le permet. Avec la réduction des animations, une image s’affiche en premier. Le stylo tourne sur sa fiche jusqu’à une interaction ou une mise en pause. Le dessin d’origine reste disponible dans « Modélisation ». Le Nerf garde ses vues fixes.
 
 ## Où modifier le site
 
@@ -40,7 +40,7 @@ Le générateur écrit `index.html`, les huit pages dans `projets/` et les ancie
 
 - Les liens partagés comme `/#solder`, `/#dossier-matra` et `/matra.html` renvoient à la même fiche `/projets/solder.html`.
 - `/projets/training.html` présente le projet. `/training.html` reste l’application de sport avec connexion. Conserver son manifeste, ses icônes et les dossiers `data/` et `gifs/`.
-- Dans l’atelier, le Solder Pen est une reconstitution en volume du dessin public (`assets/portfolio/modeles/stylo.js`). La feuille du modèle d’origine prend le relais si le stylo ne peut pas se charger. Sa fiche conserve la vue fixe. Le Nerf reste sur l’écran.
+- Dans l’atelier, le Solder Pen est une reconstitution en volume du dessin public (`assets/portfolio/modeles/stylo.js`). La feuille du modèle d’origine prend le relais si le stylo ne peut pas se charger. Le Nerf reste sur l’écran.
 - Sur l’image de secours, l’escalier dispose d’un lien distinct, car il ne figure pas sur la photo.
 - Conserver les contraintes de confidentialité des projets industriels. Les anciens documents de travail décrivent aussi des variantes abandonnées.
 

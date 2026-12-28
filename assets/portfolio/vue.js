@@ -1,9 +1,10 @@
 import { makeSteps } from './escalier.js';
-import { buildModel } from './modeles/index.js?v=3d3';
+import { buildModel } from './modeles/index.js?v=stylo1';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const views = {
+  solder: [0.26, 0.39, 1],
   taipei: [0.45, 0.18, 1],
   pendule: [0.38, 0.29, 1],
   dashboard: [0.34, 0.2, 1],
@@ -14,8 +15,7 @@ const views = {
 };
 async function init() {
   const id = location.hash.slice(1) || 'escalier';
-  // Les anciens liens vers ces vues renvoient à la fiche avec l’image CAO.
-  if (id === 'solder' || id === 'nerf') {
+  if (id === 'nerf') {
     location.replace('../../index.html#' + id);
     return;
   }
@@ -35,7 +35,7 @@ async function init() {
     const sun = new T.DirectionalLight(color, intensity);
     sun.position.set(x, y, z);
     scene.add(sun);
-    if (x === -2 && id !== 'escalier') {
+    if (x === -2 && id !== 'escalier' && id !== 'solder') {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = T.PCFSoftShadowMap;
       sun.castShadow = true;
@@ -59,11 +59,11 @@ async function init() {
     }
   }
   const canvas = renderer.domElement;
-  const button = document.querySelector('button');
+  const button = document.querySelector('#recentre');
   document.body.append(canvas);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
-  controls.maxPolarAngle = Math.PI * 0.495;
+  controls.maxPolarAngle = Math.PI * (id === 'solder' ? 0.98 : 0.495);
   controls.target.copy(center);
   const draw = () => renderer.render(scene, camera);
   canvas.addEventListener(
@@ -96,7 +96,7 @@ async function init() {
     controls.maxDistance = distance * 2.7;
     controls.minDistance = 0.53;
     camera.position.copy(direction).multiplyScalar(distance).add(center);
-    controls.update();
+    controls.update(0);
     button.hidden = true;
     draw();
   }
@@ -111,9 +111,48 @@ async function init() {
   window.addEventListener('resize', resize);
   resize();
   document.querySelector('#wait').remove();
-  // L'objet reste seul à l'écran tant que le visiteur n'a pas changé la vue.
+  // Seul le stylo tourne spontanément. Les autres vues restent statiques.
+  if (id === 'solder') {
+    const rotation = document.querySelector('#rotation');
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0,
+      last = 0,
+      visible = false;
+    controls.autoRotateSpeed = 2.4;
+    function tick(time) {
+      controls.update(last ? Math.min((time - last) / 1000, 0.05) : 0);
+      last = time;
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (controls.autoRotate && visible && !document.hidden) frame = requestAnimationFrame(tick);
+    }
+    function play(active) {
+      controls.autoRotate = active;
+      rotation.textContent = active ? 'Pause' : 'Rotation';
+      rotation.setAttribute('aria-label', active ? 'Mettre la rotation en pause' : 'Lancer la rotation');
+      sync();
+    }
+    function pause() {
+      play(false);
+    }
+    rotation.hidden = false;
+    rotation.onclick = () => play(!controls.autoRotate);
+    controls.addEventListener('start', pause);
+    canvas.addEventListener('keydown', pause);
+    button.addEventListener('click', pause);
+    preference.addEventListener('change', pause);
+    document.addEventListener('visibilitychange', sync);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(canvas);
+    play(!preference.matches);
+  }
   controls.addEventListener('change', () => {
-    button.hidden = false;
+    if (!controls.autoRotate) button.hidden = false;
   });
   button.onclick = () => {
     reset();

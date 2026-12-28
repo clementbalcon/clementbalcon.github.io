@@ -2,6 +2,7 @@ import { icones, signature } from './identite.mjs';
 
 // Les huit fiches suivent le même ordre. Les photos et le texte restent accessibles sans JavaScript.
 const modeles = {
+  solder: 'Reconstitution du Solder Pen d’après le dessin de conception.',
   taipei: 'Maquette de la tour d’après les hauteurs du rapport AM25. Façade simplifiée.',
   pendule: 'Suspension du pendule et amortisseurs. Proportions indicatives.',
   robafis: 'Reconstitution du robot BACAR à partir des photos du montage.',
@@ -102,7 +103,7 @@ export function fiche(p) {
   ${icones('../')}
   <link rel="stylesheet" href="../assets/portfolio/portfolio.css?v=cb2">
   <link rel="stylesheet" href="../assets/portfolio/medias.css?v=studio2">
-  <script defer src="../assets/portfolio/medias.js?v=cb2"></script>
+  <script defer src="../assets/portfolio/medias.js?v=rotation1"></script>
 </head>
 <body>
   <header>

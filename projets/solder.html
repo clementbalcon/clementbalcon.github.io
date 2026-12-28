@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon-portfolio.png?v=cb1" sizes="180x180">
   <link rel="stylesheet" href="../assets/portfolio/portfolio.css?v=cb2">
   <link rel="stylesheet" href="../assets/portfolio/medias.css?v=studio2">
-  <script defer src="../assets/portfolio/medias.js?v=cb2"></script>
+  <script defer src="../assets/portfolio/medias.js?v=rotation1"></script>
 </head>
 <body>
   <header>
@@ -32,11 +32,15 @@
       </div>
       <section class="media" aria-label="Visuels du projet Solder Pen">
       <div class="media-tabs" role="group" aria-label="Choisir une vue" hidden>
+        <button type="button" data-mode="model">Vue 3D</button>
         <button type="button" data-mode="photos">Modélisation</button>
+      </div>
+      <div data-panel="model" data-model="solder" hidden>
+        <figure><figcaption>Reconstitution du Solder Pen d’après le dessin de conception. Faites glisser pour tourner.</figcaption></figure>
       </div>
       <div data-panel="photos">
         <figure>
-          <img loading="eager" decoding="async" src="../solder_pen.png" alt="Vue latérale du stylo de brasage, avec une molette bleue au-dessus de la poignée.">
+          <img loading="lazy" decoding="async" src="../solder_pen.png" alt="Vue latérale du stylo de brasage, avec une molette bleue au-dessus de la poignée.">
           <figcaption>Vue du modèle numérique réalisé pour le projet.</figcaption>
         </figure>
       </div>
