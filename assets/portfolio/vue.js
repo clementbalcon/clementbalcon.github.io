@@ -59,12 +59,20 @@ async function init() {
     }
   }
   const canvas = renderer.domElement;
+  const button = document.querySelector('button');
   document.body.append(canvas);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.target.copy(center);
   const draw = () => renderer.render(scene, camera);
+  canvas.addEventListener(
+    'webglcontextlost',
+    () => {
+      if (window.parent !== window) window.parent.postMessage('vue-indisponible', location.origin);
+    },
+    { once: true },
+  );
   // Ajuster la distance à la silhouette projetée en conservant les proportions du modèle.
   function reset() {
     const direction = new T.Vector3(...views[id]).normalize();
@@ -89,9 +97,11 @@ async function init() {
     controls.minDistance = 0.53;
     camera.position.copy(direction).multiplyScalar(distance).add(center);
     controls.update();
+    button.hidden = true;
     draw();
   }
   function resize() {
+    if (!innerWidth || !innerHeight) return;
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
@@ -101,16 +111,25 @@ async function init() {
   window.addEventListener('resize', resize);
   resize();
   document.querySelector('#wait').remove();
-  const button = document.querySelector('button');
-  button.hidden = false;
-  button.onclick = reset;
+  // L'objet reste seul à l'écran tant que le visiteur n'a pas changé la vue.
+  controls.addEventListener('change', () => {
+    button.hidden = false;
+  });
+  button.onclick = () => {
+    reset();
+    canvas.focus({ preventScroll: true });
+  };
   canvas.tabIndex = 0;
   canvas.setAttribute(
     'aria-label',
     'Modèle 3D. Flèches pour tourner, + ou − pour zoomer, touche Origine pour recentrer.',
   );
   canvas.onkeydown = (e) => {
-    if (e.key === 'Home') return reset();
+    if (e.key === 'Home') {
+      e.preventDefault();
+      button.click();
+      return;
+    }
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '-', '='].includes(e.key)) return;
     e.preventDefault();
     const v = new T.Spherical().setFromVector3(camera.position.clone().sub(center));
@@ -124,6 +143,7 @@ async function init() {
 }
 init().catch((err) => {
   console.warn('Vue 3D indisponible', err);
+  if (window.parent !== window) window.parent.postMessage('vue-indisponible', location.origin);
   document.querySelector('#wait').textContent =
     'Vue 3D indisponible. Vérifiez la connexion et la prise en charge de WebGL.';
 });

@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Fiche générée avec node scripts/generer.mjs à partir de contenu/projets.mjs. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191816">
+  <title>CarDashboard — Clément Balcon</title>
+  <meta name="description" content="Ma Citroën C4 n’avait pas CarPlay. Je voulais réunir Waze, la musique et mes contacts sur un iPad fixé au tableau de bord.">
+  <link rel="canonical" href="https://clementbalcon.fr/projets/dashboard.html">
+  <link rel="icon" href="../favicon-32.png?v=atelier1" type="image/png" sizes="32x32">
+  <link rel="icon" href="../favicon.svg?v=atelier1" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="../apple-touch-icon-portfolio.png?v=atelier1" sizes="180x180">
+  <link rel="stylesheet" href="../assets/portfolio/portfolio.css?v=studio2">
+  <link rel="stylesheet" href="../assets/portfolio/medias.css?v=studio2">
+  <script defer src="../assets/portfolio/medias.js?v=studio2"></script>
+</head>
+<body>
+  <header>
+    <a class="signature" href="../index.html#atelier" aria-label="Clément Balcon, accueil">
+      <svg viewBox="0 0 54 36" aria-hidden="true"><path fill="currentColor" d="M1 13Q18 9 25 19Q28 9 52 2Q32 13 27 32Q19 18 1 13Z"/></svg>Clément <i>Balcon</i>
+    </a>
+    <a class="retour" href="../index.html#atelier">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+      Retour à l’atelier</a>
+  </header>
+  <main>
+    <article>
+      <div class="heading">
+        <p class="meta">Application iOS <span>·</span> 2026</p>
+        <h1>CarDashboard</h1>
+      </div>
+      <section class="media" aria-label="Visuels du projet CarDashboard">
+      <div class="media-tabs" role="group" aria-label="Choisir une vue" hidden>
+        <button type="button" data-mode="model">Vue 3D</button>
+        <button type="button" data-mode="photos">Interfaces</button>
+      </div>
+      <div data-panel="model" data-model="dashboard" hidden>
+        <figure><figcaption>Maquettes de l’iPad et de l’iPhone avec les captures de CarDashboard. Faites glisser pour tourner.</figcaption></figure>
+      </div>
+      <div data-panel="photos">
+        <figure>
+          <img loading="lazy" decoding="async" src="../cardashboard_ipad.png" alt="Écran de l’iPad en attente de connexion, avec la zone de navigation à gauche et les widgets à droite.">
+          <figcaption>Le tableau de bord sur iPad, avant la connexion du téléphone.</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" decoding="async" src="../cardashboard_iphone.png" alt="Écran de recherche de l’iPad avec les boutons de diffusion et d’ouverture de Waze.">
+          <figcaption>Sur l’iPhone, je lance le partage de l’écran puis j’ouvre Waze.</figcaption>
+        </figure>
+      </div>
+    </section>
+      <div class="copy">
+        <section><h2>Objectif</h2><p>Ma Citroën C4 n’avait pas CarPlay. Je voulais réunir Waze, la musique et mes contacts sur un iPad fixé au tableau de bord.</p></section>
+        <section><h2>Réalisation</h2><p>J’ai créé une interface en SwiftUI et relié l’iPad à mon iPhone pour y afficher la carte de Waze en direct, sans serveur intermédiaire.</p></section>
+        <section><h2>Résultat</h2><p>J’ai testé le système dans ma C4. La carte et les commandes restent visibles quand je passe la tablette du mode portrait au mode paysage.</p></section>
+        <details>
+          <summary>Détails du projet</summary>
+          <p class="contexte"><strong>Projet personnel · 2026</strong><br>Conception, développement et intégration</p>
+          <h3>L’écran du tableau de bord</h3><p>La carte garde les proportions de l’écran du téléphone. Autour, je peux piloter Apple Music, consulter les prévisions d’Open-Meteo sur six heures, appeler un contact et surveiller la batterie de l’iPhone.</p>
+          <h3>La transmission vidéo</h3><p>Sur l’iPhone, une extension ReplayKit capture l’écran et encode la vidéo en H.264. La liaison locale Multipeer Connectivity transmet la vidéo, le niveau de batterie et la position GPS. À chaque image clé, l’iPhone renvoie les paramètres de décodage pour que l’iPad puisse reprendre la lecture après une coupure.</p>
+          <h3>Développement</h3><p>J’ai développé l’application avec l’aide de Claude Code. Le code source est disponible sur GitHub.</p>
+        </details>
+        <div class="resources"><a href="https://github.com/clementbalcon/CarDashboard" target="_blank" rel="noopener">Voir le code sur GitHub<span aria-hidden="true">↗</span></a></div>
+      </div>
+    </article>
+  </main>
+  <footer><a class="retour" href="../index.html#atelier">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+      Retour à l’atelier</a></footer>
+</body>
+</html>

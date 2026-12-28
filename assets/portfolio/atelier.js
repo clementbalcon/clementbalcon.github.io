@@ -1,24 +1,10 @@
 import { makeSteps } from './escalier.js';
-// Établi 3D — amélioration progressive au-dessus de l'image statique, sur
-// desktop ET tactile (OrbitControls gère le glisser/pincer nativement, le
-// raycasting marche pareil au tap qu'au clic — Pointer Events unifie les
-// deux). N'active le rendu 3D que si : pas de préférence "mouvement réduit"
-// ET WebGL + le modèle chargent sans erreur. Les images 2D restent dans
-// le DOM pour préserver les dimensions de la scène et servir de repli.
-// Le mount est un enfant direct de
-// .atelier-stage (pas d'un wrap en particulier) : on choisit ci-dessous le
-// wrap desktop ou mobile actuellement affiché, même repère que le CSS
-// (max-width: 740px).
+// Même lien dans le décor 3D, dans l'image de repli et au clavier.
 const loading = () => document.documentElement.classList.contains('atelier-loading');
 const mount = document.getElementById('atelier3d-mount');
 let renderer;
 (async () => {
-  const small = window.matchMedia('(max-width: 740px)');
-  const wrap = document.querySelector(
-    small.matches
-      ? '.atelier-scene-wrap.atelier-scene--mobile'
-      : '.atelier-scene-wrap.atelier-scene--desktop',
-  );
+  const wrap = document.querySelector('.scene');
   if (!wrap || !mount || !loading()) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,7 +23,7 @@ let renderer;
   // Un seul lien réel par objet fait foi (data-hotspot="matra" → obj_matra dans
   // le modèle) — pas de carte séparée à maintenir en double.
   const anchors = {};
-  wrap.querySelectorAll('.atelier-hotspot[data-hotspot]').forEach((a) => {
+  wrap.querySelectorAll('.objet[data-hotspot]').forEach((a) => {
     anchors['obj_' + a.dataset.hotspot] = a;
   });
 
@@ -52,12 +38,14 @@ let renderer;
   renderer = new THREE.WebGLRenderer({ antialias: true });
 
   const scene = new THREE.Scene();
-  const BG = 0x1c1712; // même brun que le fond de .atelier-stage : pas de coupure visible
+  const BG = 0x1c1712; // même brun que le fond de la page : pas de coupure visible
   scene.background = new THREE.Color(BG);
   scene.fog = new THREE.Fog(BG, 5, 15);
 
   const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 100);
-  camera.position.set(0, 2.9, 6.4);
+  // Cadrage un peu plus proche sur grand écran, avec de la place pour les marches.
+  const etroit = window.innerWidth / window.innerHeight < 0.8;
+  camera.position.set(0, etroit ? 3.1 : 3.05, etroit ? 6.5 : 5.3);
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   mount.appendChild(renderer.domElement);
@@ -80,6 +68,42 @@ let renderer;
   controls.maxDistance = 8.5; // zoom volontairement borné : on reste près de l'établi éclairé
   controls.maxPolarAngle = Math.PI * 0.49;
   controls.target.set(0, 0.75, 0);
+  controls.update();
+  controls.saveState();
+
+  // La vue est propre à l'onglet. Elle ne contient aucune donnée du visiteur.
+  const cle = 'atelier:camera:v2';
+  function memoriser() {
+    try {
+      sessionStorage.setItem(
+        cle,
+        JSON.stringify([...camera.position.toArray(), ...controls.target.toArray()]),
+      );
+    } catch {
+      /* Stockage désactivé : la visite reste possible. */
+    }
+  }
+  if (
+    location.hash === '#atelier' ||
+    performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+  ) {
+    try {
+      const position = JSON.parse(sessionStorage.getItem(cle));
+      if (Array.isArray(position) && position.length === 6 && position.every(Number.isFinite)) {
+        camera.position.fromArray(position);
+        controls.target.fromArray(position, 3);
+        controls.update();
+      }
+    } catch {
+      /* Le cadrage par défaut convient aussi. */
+    }
+  }
+  window.addEventListener('pagehide', memoriser);
+  const recentre = document.getElementById('recentre');
+  recentre.addEventListener('click', () => {
+    controls.reset();
+    requestRender();
+  });
 
   const key = new THREE.DirectionalLight(0xd9dee8, 0.9);
   key.position.set(3, 5, 2);
@@ -95,7 +119,7 @@ let renderer;
   scene.add(lampSpot, lampSpot.target);
 
   const OUTLINE_MAT = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide });
-  const OUTLINE_SCALE = 1.12;
+  const OUTLINE_SCALE = 1.055;
   function setOutline(group, on) {
     requestRender();
     if (on) {
@@ -116,18 +140,19 @@ let renderer;
   // Matra et le Nerf gardent les images fixes du GLB (feuille et écran).
   // Une ressource manquante conserve l'objet de base du GLB.
   const placements = {
-    am25: ['taipei', 0.72, 0.31],
-    cardashboard: ['dashboard', 0.39, -0.36],
-    robafis: ['robafis', 0.47, 0.55],
-    tn06: ['cric', 0.53, -0.44],
-    training: ['training', 0.35, 0.29],
+    am25: [0.72, 0.31],
+    cardashboard: [0.39, -0.36],
+    robafis: [0.47, 0.55],
+    tn06: [0.53, -0.44],
+    training: [0.35, 0.29],
   };
   try {
     const { buildModel } = await import('./modeles/index.js?v=3d3');
     await Promise.all(
-      Object.entries(placements).map(async ([name, [id, scale, angle]]) => {
+      Object.entries(placements).map(async ([name, [scale, angle]]) => {
         const anchor = gltf.scene.getObjectByName('obj_' + name);
-        if (!anchor) return;
+        const id = anchors['obj_' + name]?.dataset.id;
+        if (!anchor || !id) return;
         try {
           const model = await buildModel(id, true);
           model.scale.setScalar(scale);
@@ -185,20 +210,39 @@ let renderer;
       return { name, root, meshes };
     })
     .filter(Boolean);
-  if (!clickable.length) throw new Error('aucun objet obj_* trouvé dans le modèle');
+  if (clickable.length !== Object.keys(anchors).length)
+    throw new Error('un objet interactif manque dans le modèle');
 
   // Dimensionner le canevas avant le premier rendu.
   mount.hidden = false;
   resize();
 
-  // Focus clavier (Tab) sur un hotspot réel = même contour blanc qu'au survol
-  // souris — remplace le rectangle 2D (masqué en 3D, voir la règle CSS) par un
-  // retour visuel qui a un sens dans la scène.
+  const badge = document.getElementById('atelier-tag');
+  // Placer le nom au-dessus de l’objet et laisser le dessin ou l’écran entièrement visible.
+  const projection = new THREE.Matrix4();
+  const bounds = new THREE.Box3();
+  function label(group) {
+    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    bounds.setFromObject(group.root).applyMatrix4(projection);
+    const x = ((bounds.min.x + bounds.max.x + 2) * mount.clientWidth) / 4;
+    const y = ((1 - bounds.max.y) * mount.clientHeight) / 2;
+    badge.textContent = anchors[group.name].getAttribute('aria-label');
+    const margin = 10 + badge.offsetWidth / 2;
+    badge.style.left = Math.max(margin, Math.min(innerWidth - margin, x)) + 'px';
+    badge.style.top = Math.min(innerHeight - 8, Math.max(60, y)) + 'px';
+    badge.classList.add('is-visible');
+  }
   clickable.forEach((group) => {
-    const anchor = anchors[group.name];
-    if (!anchor) return;
-    anchor.addEventListener('focus', () => setOutline(group, true));
-    anchor.addEventListener('blur', () => setOutline(group, false));
+    const link = anchors[group.name];
+    link.addEventListener('focus', () => {
+      if (!link.matches(':focus-visible')) return;
+      setOutline(group, true);
+      label(group);
+    });
+    link.addEventListener('blur', () => {
+      setOutline(group, false);
+      badge.classList.remove('is-visible');
+    });
   });
 
   const raycaster = new THREE.Raycaster();
@@ -234,31 +278,28 @@ let renderer;
     return null;
   }
 
-  renderer.domElement.addEventListener('mousemove', (e) => {
-    const group = pickNear(e.clientX, e.clientY);
-    if (group !== hovered) {
-      if (hovered) setOutline(hovered, false);
-      hovered = group;
-      mount.classList.toggle('hovering', !!group);
-      renderer.domElement.style.cursor = group ? 'pointer' : 'grab';
-      if (group) setOutline(group, true);
-      const badge = document.getElementById('atelier-tag');
-      if (group) {
-        const rect = mount.getBoundingClientRect();
-        badge.textContent = anchors[group.name].getAttribute('aria-label').split(/ — |,/)[0];
-        badge.style.left = e.clientX - rect.left + 'px';
-        badge.style.top = e.clientY - rect.top + 'px';
-        badge.style.zIndex = '5';
-        badge.classList.add('is-visible');
-      } else badge.classList.remove('is-visible');
-    }
-  });
-
-  renderer.domElement.addEventListener('mouseleave', () => {
-    document.getElementById('atelier-tag').classList.remove('is-visible');
+  function clearHover() {
+    badge.classList.remove('is-visible');
     if (hovered) setOutline(hovered, false);
     hovered = null;
+    renderer.domElement.style.cursor = '';
+  }
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || e.buttons) return;
+    const group = pickNear(e.clientX, e.clientY);
+    if (group !== hovered) {
+      clearHover();
+      if (group) {
+        hovered = group;
+        renderer.domElement.style.cursor = 'pointer';
+        setOutline(group, true);
+        label(group);
+      }
+    }
   });
+  renderer.domElement.addEventListener('pointerleave', clearHover);
+  controls.addEventListener('start', clearHover);
+  window.addEventListener('pageshow', clearHover);
   // Un glissement ou un pincement ne doit jamais ouvrir une fiche.
   const canvas = renderer.domElement;
   let press = null;
@@ -298,7 +339,18 @@ let renderer;
   const ro = new ResizeObserver(resize);
   ro.observe(mount);
   animate();
-  mount.parentElement.classList.add('atelier-3d-active');
+  document.body.classList.add('atelier-3d-active');
+  recentre.hidden = false;
+  renderer.domElement.addEventListener(
+    'webglcontextlost',
+    () => {
+      clearHover();
+      mount.hidden = recentre.hidden = true;
+      document.body.classList.remove('atelier-3d-active');
+      ro.disconnect();
+    },
+    { once: true },
+  );
 })()
   .catch((err) => {
     console.warn('Établi 3D indisponible, retour à la vue 2D', err);

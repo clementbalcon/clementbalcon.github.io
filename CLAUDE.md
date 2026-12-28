@@ -1,6 +1,10 @@
 # Portfolio — clementbalcon.github.io
 
-## L'accueil — état réel au 13 septembre 2026
+## Phase 1 — Atelier et huit fiches, décembre 2026
+
+L'organisation actuelle est décrite dans [README.md](README.md). Les contenus et la correspondance des objets se trouvent dans `contenu/`. Après modification des sources, exécuter `node scripts/generer.mjs` puis `node scripts/verifier.mjs`. L’accueil est maintenant dans `index.html` et les pages individuelles dans `projets/`. Conserver les adresses historiques et l’application Training indépendante. Les consignes de confidentialité et de publication restent valables.
+
+## Archives — ancienne version du 13 septembre 2026
 
 `index.html` est l'atelier de mécanique de précision décrit dans
 [PLAN_ATELIER_IMMERSIF.md](PLAN_ATELIER_IMMERSIF.md) : un établi avec 7
@@ -181,7 +185,7 @@ confidentialité) reste valable, mais la description de l'accueil ne
 correspond plus à ce qui est chargé aujourd'hui.
 
 ## État actuel — septembre 2026
-- Copie de travail : `/Users/ClementBalcon/Documents/Pro/clementbalcon.github.io`.
+- Copie de travail dans le dossier du dépôt.
   Éviter la copie Desktop (commandes Git susceptibles de rester bloquées).
 - Direction actuelle : **L'établi**, un portfolio à dossiers consultables.
   Papier `#eeece4`, encre `#252b27`, accent vermillon `#bc3b20`, Archivo condensée
@@ -273,7 +277,7 @@ Les règles de confidentialité et les descriptions des sous-pages restent valab
 
 ## Repo & déploiement
 - GitHub Pages : `clementbalcon/clementbalcon.github.io`, branche `main`, push SSH
-- Dossier local : `/Users/ClementBalcon/Documents/Pro/clementbalcon.github.io/`
+- Dossier local dans le dossier du dépôt.
 - URL publique : `https://clementbalcon.fr` (GitHub Pages)
 
 ## Stack
@@ -411,9 +415,9 @@ Toutes suivent le même template dark aerospace :
 
 ### AE03 Safran (section "Mon projet")
 Classifié **C2 Confidentiel**. Règle absolue sur le site public :
-- Aucun nom de projet (ni SPECTRA ni VériPart ni aucun autre)
-- Aucun nom de moteur (ni M88 ni TP400 ni aucun autre)
-- Aucun nom de gate (G0, G1, G2, G3)
+- Aucun nom de projet.
+- Aucun nom de moteur.
+- Aucun nom de gate.
 - Rester très vague : parler de "production aéronautique", "amélioration continue", "digitalisation"
 
 ### PR Matra (matra.html)

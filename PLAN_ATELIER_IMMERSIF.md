@@ -37,7 +37,7 @@ La version actuelle appelée « L’établi » est une interface de dossiers sur
 
 Dépôt : clementbalcon/clementbalcon.github.io.
 Domaine : https://clementbalcon.fr.
-Copie à utiliser : /Users/ClementBalcon/Documents/Pro/clementbalcon.github.io.
+Utiliser la copie de travail du dépôt.
 Ne pas utiliser ~/Desktop/clementbalcon.github.io : Git y reste bloqué, probablement à cause de la synchronisation iCloud.
 
 État vérifié avant rédaction de ce document :

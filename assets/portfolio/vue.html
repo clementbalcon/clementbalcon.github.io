@@ -5,14 +5,19 @@
     <title>Vue interactive en 3D</title>
     <meta name="robots" content="noindex" />
     <style>
+      html {
+        color-scheme: dark;
+        background: #23221f;
+      }
       body {
+        background: radial-gradient(ellipse at 50% 45%, #353330 0%, #272623 62%, #23221f 100%);
         margin: 0;
         display: grid;
         place-items: center;
         overflow: hidden;
         height: 100vh;
-        color: #53473f;
-        font: 16px/1.5 system-ui;
+        color: #dfdcd4;
+        font: 14px/1.5 system-ui;
         text-align: center;
       }
       #wait {
@@ -31,14 +36,15 @@
         bottom: 12px;
         right: 12px;
         cursor: pointer;
-        background: #fcf9f2ea;
-        color: #53473f;
-        border: 1px solid #d8d0c6;
-        border-radius: 20px;
-        padding: 7px 12px;
+        background: #1c1b19ca;
+        color: #dfdcd4;
+        border: 1px solid #ffffff36;
+        border-radius: 4px;
+        padding: 8px 11px;
+        min-height: 36px;
       }
       button:hover {
-        color: #b73921;
+        color: #ffd3ba;
       }
     </style>
     <script type="importmap">
@@ -55,6 +61,16 @@
   <body>
     <button hidden>Recentrer</button>
     <div id="wait">Chargement de la vue 3D…</div>
-    <script type="module" src="./vue.js?v=3d3"></script>
+    <script>
+      // Les images et les plans de la fiche restent accessibles si un module ne charge pas.
+      setTimeout(() => {
+        const wait = document.querySelector('#wait');
+        if (wait && wait.textContent.includes('Chargement')) {
+          if (window.parent !== window) window.parent.postMessage('vue-indisponible', location.origin);
+          wait.textContent = 'Vue 3D indisponible. Les images du projet restent consultables.';
+        }
+      }, 12000);
+    </script>
+    <script type="module" src="./vue.js?v=studio2"></script>
   </body>
 </html>

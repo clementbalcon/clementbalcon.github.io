@@ -1,0 +1,450 @@
+@font-face {
+  font-family: News;
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(fonts/Newsreader.woff2);
+}
+@font-face {
+  font-family: News;
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(fonts/Newsreader-Italic.woff2);
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(fonts/InterTight.woff2);
+}
+:root {
+  --bg: #1c1712;
+  --paper: #fcf9f2;
+  --rust: #c44629;
+  --gutter: clamp(20px, 4vw, 86px);
+  --haut: max(env(safe-area-inset-top), clamp(18px, 3.8vh, 48px));
+  --bas: max(calc(env(safe-area-inset-bottom) + 10px), clamp(20px, 4vh, 52px));
+  font:
+    500 16px/1.45 Inter,
+    Arial,
+    sans-serif;
+  color: var(--paper);
+  background: var(--bg);
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+button,
+a {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+button {
+  padding: 0;
+  border: none;
+  background: none;
+}
+:focus-visible {
+  outline: 3px solid #ffbd8b;
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+header,
+footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  display: flex;
+  z-index: 5;
+  align-items: center;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left))
+    max(var(--gutter), env(safe-area-inset-right));
+  pointer-events: none;
+  justify-content: space-between;
+}
+header {
+  top: 0;
+  padding-top: var(--haut);
+  padding-bottom: 36px;
+  background: linear-gradient(#130f0a8c, transparent);
+}
+header button,
+footer button,
+#coordonnees {
+  pointer-events: auto;
+}
+h1 {
+  font:
+    520 clamp(25px, 2.4vw, 46px) / 1 News,
+    Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  text-shadow: 0 1px 5px #0005;
+}
+h1 svg {
+  width: 1.26em;
+  margin-right: 0.36em;
+  color: #e56a49;
+  vertical-align: -0.07em;
+}
+h1 i {
+  font-weight: 420;
+}
+header > button,
+#recentre,
+.hors-photo span {
+  border-radius: 40px;
+  border: 1px solid #fcf9f26b;
+  background: #1b1612a1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  min-height: 44px;
+  padding: 0 18px;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+header > button:hover,
+#recentre:hover,
+.hors-photo:hover span {
+  background: var(--paper);
+  color: var(--bg);
+}
+button svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+#coordonnees {
+  position: fixed;
+  inset: calc(var(--haut) + 56px) var(--gutter) auto auto;
+  width: min(340px, 100% - 2 * var(--gutter));
+  padding: 26px;
+  border: 1px solid #ffffff26;
+  background: #232220;
+  color: var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 16px 70px #08050155;
+  margin: 0;
+}
+#coordonnees button {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  right: 8px;
+  top: 8px;
+  font-size: 22px;
+}
+#coordonnees :focus-visible {
+  outline-color: #f39872;
+}
+#coordonnees h2 {
+  font:
+    530 23px/1.25 Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin-bottom: 9px;
+}
+#coordonnees a {
+  display: block;
+  font-size: 16px;
+  padding-block: 10px;
+  overflow-wrap: anywhere;
+  color: #e3dfd8;
+}
+#coordonnees a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+footer {
+  bottom: 0;
+  padding-bottom: var(--bas);
+  padding-top: 74px;
+  background: linear-gradient(transparent, #120e0aa8);
+}
+#aide {
+  display: grid;
+  gap: 3px;
+  text-shadow: 0 1px 7px #0008;
+  font-size: clamp(15px, 1.15vw, 19px);
+}
+.gestes {
+  display: none;
+  color: #f4efe5d6;
+  font-size: 0.89em;
+  font-weight: 420;
+}
+.atelier-3d-active .gestes {
+  display: block;
+}
+#recentre {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+}
+#recentre svg {
+  width: 22px;
+  height: 22px;
+}
+main {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.scene {
+  width: min(100%, 177.7778vh);
+  width: min(100%, 177.7778dvh);
+  position: relative;
+}
+.scene img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16/9;
+}
+#atelier3d-mount {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+#atelier3d-mount canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#atelier3d-mount canvas:active {
+  cursor: grabbing !important;
+}
+.objet {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 5px;
+}
+.objet:not(.hors-photo):is(:hover, :focus-visible) {
+  outline: 2px solid var(--paper);
+  background: #ffe2b72a;
+}
+.objet span {
+  display: none;
+}
+.objet:not(.hors-photo):is(:hover, :focus-visible) span,
+#atelier-tag {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translate(-50%, -100%);
+  display: block;
+  padding: 7px 13px 8px;
+  background: #1b1916ec;
+  border: 1px solid #ffffff36;
+  border-radius: 5px;
+  white-space: nowrap;
+  color: var(--paper);
+  box-shadow: 0 4px 24px #100a0338;
+  font:
+    520 15px/1.15 Inter,
+    Arial,
+    sans-serif;
+  pointer-events: none;
+  z-index: 6;
+}
+.hors-photo {
+  position: fixed;
+  bottom: var(--bas);
+  right: var(--gutter);
+  z-index: 6;
+}
+.hors-photo span {
+  display: flex;
+}
+#atelier-tag {
+  visibility: hidden;
+  transform: translate(-50%, calc(-100% - 14px));
+}
+#atelier-tag.is-visible {
+  visibility: visible;
+}
+.atelier-3d-active .scene {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+.atelier-3d-active picture {
+  display: none;
+}
+.chargement {
+  display: none;
+}
+.atelier-loading .scene,
+.atelier-loading footer {
+  visibility: hidden;
+}
+.atelier-loading .chargement {
+  display: block;
+  font:
+    italic 400 26px News,
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+}
+@media (max-width: 740px) and (orientation: portrait) {
+  .scene {
+    width: min(100%, 56.28vh);
+    width: min(100%, 56.28dvh);
+  }
+  .scene img {
+    aspect-ratio: 900/1599;
+  }
+  .objet:not(.hors-photo) {
+    left: var(--mx);
+    top: var(--my);
+    width: var(--mw);
+    height: var(--mh);
+  }
+}
+@media (max-width: 740px) {
+  :root {
+    --gutter: 18px;
+  }
+  header > button {
+    font-size: 14px;
+    padding: 0 13px;
+    gap: 7px;
+  }
+  h1 {
+    font-size: clamp(20px, 5.75vw, 28px);
+  }
+  header > button svg {
+    width: 17px;
+  }
+  #aide {
+    font-size: 14px;
+    text-wrap: balance;
+  }
+  .gestes {
+    font-size: 12px;
+  }
+  footer {
+    gap: 16px;
+  }
+  .hors-photo {
+    bottom: calc(var(--bas) + 60px);
+  }
+  .hors-photo span {
+    font-size: 13px;
+  }
+  #coordonnees {
+    padding: 23px 20px;
+  }
+}
+@media (max-height: 500px) {
+  :root {
+    --haut: 10px;
+    --bas: max(10px, env(safe-area-inset-bottom));
+  }
+  .gestes {
+    display: none !important;
+  }
+  header {
+    padding-bottom: 12px;
+  }
+  footer {
+    padding-top: 18px;
+  }
+  .hors-photo {
+    bottom: var(--bas);
+  }
+  #aide {
+    max-width: 55%;
+  }
+  #coordonnees {
+    padding: 14px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* Sur l'image de repli, ne pas masquer les étiquettes proches du bord. */
+main {
+  z-index: 1;
+}
+body:not(.atelier-3d-active) .objet[data-id='nerf'] span,
+body:not(.atelier-3d-active) .objet[data-id='taipei'] span {
+  top: 100%;
+  transform: translate(-50%, 6px);
+}
+body:not(.atelier-3d-active) .objet[data-id='dashboard'] span,
+body:not(.atelier-3d-active) .objet[data-id='training'] span {
+  left: auto;
+  right: 0;
+  transform: translate(0, -100%);
+}
+body:not(.atelier-3d-active) footer {
+  background: none;
+}
+body:not(.atelier-3d-active) #aide {
+  padding: 9px 14px;
+  background: #1b1612bd;
+  border-radius: 20px;
+}
+@media (max-width: 740px) {
+  body:not(.atelier-3d-active) #aide {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  body:not(.atelier-3d-active) .objet[data-id='taipei'] span {
+    left: auto;
+    right: 0;
+    transform: translate(0, 6px);
+  }
+  body:not(.atelier-3d-active) .objet[data-id='solder'] span,
+  body:not(.atelier-3d-active) .objet[data-id='cric'] span {
+    left: 0;
+    transform: translate(0, -100%);
+  }
+}
+
+.tactile {
+  display: none;
+}
+@media (pointer: coarse) {
+  .gestes .souris {
+    display: none;
+  }
+  .gestes .tactile {
+    display: inline;
+  }
+}
