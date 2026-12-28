@@ -74,7 +74,7 @@ writeFileSync(
   <meta property="og:image:alt" content="L’atelier de Clément Balcon">
   <meta name="twitter:card" content="summary_large_image">
   ${icones()}
-  <link rel="stylesheet" href="assets/portfolio/atelier.css?v=studio2">
+  <link rel="stylesheet" href="assets/portfolio/atelier.css?v=cb1">
   <script>
     // Préserver les adresses /#solder, /#dossier-matra, etc. Les rubriques retirées reviennent à l’établi.
     const anciennesFiches = ${JSON.stringify(aliases)};

@@ -100,7 +100,7 @@ export function fiche(p) {
   <meta name="description" content="${e(p.objectif)}">
   <link rel="canonical" href="https://clementbalcon.fr/projets/${p.id}.html">
   ${icones('../')}
-  <link rel="stylesheet" href="../assets/portfolio/portfolio.css?v=studio2">
+  <link rel="stylesheet" href="../assets/portfolio/portfolio.css?v=cb1">
   <link rel="stylesheet" href="../assets/portfolio/medias.css?v=studio2">
   <script defer src="../assets/portfolio/medias.js?v=studio2"></script>
 </head>

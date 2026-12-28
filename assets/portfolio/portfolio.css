@@ -100,10 +100,9 @@ header {
   color: var(--ink);
 }
 .signature svg {
-  width: 1.26em;
-  margin-right: 0.36em;
-  color: #e56a49;
-  vertical-align: -0.07em;
+  width: 1.04em;
+  margin-right: 0.4em;
+  vertical-align: -0.18em;
 }
 .signature i {
   font-weight: 420;
