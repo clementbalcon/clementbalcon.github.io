@@ -4,7 +4,15 @@ import { taipei, pendule } from './taipei.js';
 import { robafis } from './robafis.js';
 import { dashboard, training } from './ecrans.js';
 
-const builders = { taipei, pendule, dashboard, robafis, cric, training };
+const builders = {
+  taipei,
+  pendule,
+  dashboard,
+  robafis,
+  cric,
+  training,
+  solder: async (parts) => (await import('./stylo.js')).solder(parts),
+};
 export async function buildModel(id, compact = false) {
   const parts = kit(compact);
   await builders[id](parts);

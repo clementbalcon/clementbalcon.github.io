@@ -100,7 +100,7 @@ writeFileSync(
     }}
   </script>
   <script defer src="assets/portfolio/accueil.js?v=atelier1"></script>
-  <script type="module" src="assets/portfolio/atelier.js?v=atelier1"></script>
+  <script type="module" src="assets/portfolio/atelier.js?v=stylo1"></script>
 </head>
 <body>
   <header>

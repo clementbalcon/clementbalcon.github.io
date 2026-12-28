@@ -40,7 +40,7 @@ Le générateur écrit `index.html`, les huit pages dans `projets/` et les ancie
 
 - Les liens partagés comme `/#solder`, `/#dossier-matra` et `/matra.html` renvoient à la même fiche `/projets/solder.html`.
 - `/projets/training.html` présente le projet. `/training.html` reste l’application de sport avec connexion. Conserver son manifeste, ses icônes et les dossiers `data/` et `gifs/`.
-- L’écran du Nerf et le dessin du Solder Pen restent cliquables sans réintroduire leurs anciens modèles 3D.
+- Dans l’atelier, le Solder Pen est une reconstitution en volume du dessin public (`assets/portfolio/modeles/stylo.js`). La feuille du modèle d’origine prend le relais si le stylo ne peut pas se charger. Sa fiche conserve la vue fixe. Le Nerf reste sur l’écran.
 - Sur l’image de secours, l’escalier dispose d’un lien distinct, car il ne figure pas sur la photo.
 - Conserver les contraintes de confidentialité des projets industriels. Les anciens documents de travail décrivent aussi des variantes abandonnées.
 

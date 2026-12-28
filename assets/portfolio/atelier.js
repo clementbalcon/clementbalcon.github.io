@@ -126,7 +126,11 @@ let renderer;
       if (group.outlineMeshes) return;
       group.outlineMeshes = group.meshes.map((m) => {
         const o = new THREE.Mesh(m.geometry, OUTLINE_MAT);
-        o.scale.setScalar(OUTLINE_SCALE);
+        if (m.parent.name === 'solder') {
+          // Un contour régulier le long de la silhouette très allongée.
+          o.scale.set(1.026, 1.11, 1.2);
+          o.position.y = -0.006;
+        } else o.scale.setScalar(OUTLINE_SCALE);
         m.add(o);
         return o;
       });
@@ -137,9 +141,10 @@ let renderer;
   }
 
   // Les points d'ancrage et le décor restent ceux de la scène d'origine.
-  // Matra et le Nerf gardent les images fixes du GLB (feuille et écran).
+  // La feuille Matra sert de repli au stylo. Le Nerf garde son écran.
   // Une ressource manquante conserve l'objet de base du GLB.
   const placements = {
+    matra: [0.9, -0.29],
     am25: [0.72, 0.31],
     cardashboard: [0.39, -0.36],
     robafis: [0.47, 0.55],
@@ -147,7 +152,7 @@ let renderer;
     training: [0.35, 0.29],
   };
   try {
-    const { buildModel } = await import('./modeles/index.js?v=3d3');
+    const { buildModel } = await import('./modeles/index.js?v=stylo1');
     await Promise.all(
       Object.entries(placements).map(async ([name, [scale, angle]]) => {
         const anchor = gltf.scene.getObjectByName('obj_' + name);
@@ -186,9 +191,24 @@ let renderer;
   for (const name of [...Object.keys(placements), 'nerf']) {
     const anchor = gltf.scene.getObjectByName('obj_' + name);
     if (!anchor) continue;
-    const size = new THREE.Box3().setFromObject(anchor).getSize(new THREE.Vector3());
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.35, size.z * 1.35), shade);
-    shadow.rotation.x = -Math.PI / 2;
+    const stylo = name === 'matra' && anchor.getObjectByName('solder');
+    if (name === 'matra' && !stylo) continue;
+    let plane;
+    if (stylo) {
+      // La longueur du modèle normalisé vaut 1. Garder une ombre de contact
+      // sur tout le fût et réserver les bords du dégradé aux extrémités.
+      const longueur = stylo.scale.x;
+      plane = new THREE.PlaneGeometry(1.13 * longueur, 0.21 * longueur, 10);
+      const uv = plane.attributes.uv;
+      for (let i = 0; i < uv.count; i++) {
+        if (uv.getX(i) > 0 && uv.getX(i) < 1) uv.setX(i, 0.5);
+      }
+    } else {
+      const size = new THREE.Box3().setFromObject(anchor).getSize(new THREE.Vector3());
+      plane = new THREE.PlaneGeometry(size.x * 1.35, size.z * 1.35);
+    }
+    const shadow = new THREE.Mesh(plane, shade);
+    shadow.rotation.set(-Math.PI / 2, stylo ? stylo.rotation.y : 0, 0, 'YXZ');
     shadow.position.copy(anchor.position);
     shadow.position.y += 0.001;
     gltf.scene.add(shadow);
