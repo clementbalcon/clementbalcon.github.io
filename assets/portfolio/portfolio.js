@@ -82,7 +82,6 @@ const projects = [
     b: 'Notre travail a débuté par la description du geste de l’opérateur. Il fallait pouvoir saisir l’outil, viser la zone de brasage et faire avancer le fil sans changer de prise. Nous avons comparé plusieurs solutions avant de modéliser les pièces sous CATIA V5.',
     quote: 'Une molette sous le doigt.',
     c: 'La molette permet de contrôler l’avancée du fil. L’impression 3D nous a permis de passer du modèle numérique à un prototype assemblé et de vérifier sa prise en main. Nous avons également remis les fichiers de fabrication et la gamme de montage.',
-    mediaLabel: 'Vue CAO',
     media: ['pen'],
     caption: 'Vue du modèle numérique réalisé pour le projet.',
     links: [['Démarche complète', 'matra.html']],
@@ -119,7 +118,6 @@ const projects = [
     b: 'Nous avons relevé les dimensions directement au pied à coulisse. Avant de nous répartir les pièces, nous avons défini une structure de référence commune pour pouvoir travailler en parallèle sur les poignées, le chargeur et le corps du jouet.',
     quote: 'La dernière vérification, c’est l’assemblage.',
     c: 'Une fois les surfaces modélisées, la réunion des fichiers permet de contrôler la cohérence des pièces entre elles. Le modèle complet rassemble les éléments construits séparément à partir des mêmes références.',
-    mediaLabel: 'Vue CAO',
     media: ['toy'],
     caption: 'Assemblage numérique du modèle sous CATIA V5.',
     links: [['Voir les étapes de modélisation', 'nerf.html']],
@@ -171,9 +169,7 @@ const modelCaptions = {
   robafis: 'Reconstitution du robot BACAR à partir des photos du montage.',
   dashboard: 'Maquettes de la tablette et du téléphone avec les captures de CarDashboard.',
   training: 'Téléphone et haltère avec le formulaire de séance, sans données personnelles.',
-  solder: 'Reconstitution du stylo à partir de la vue CATIA.',
   cric: 'Reconstitution du cric d’après les photos du banc d’essai.',
-  nerf: 'Tambour, arrière et profils des poignées issus de nos fichiers CATIA. Corps, lunette et assemblage reconstitués.',
   escalier: 'Reconstitution d’après les plans et la photo.',
 };
 
@@ -186,10 +182,8 @@ function initMedia(project) {
     text = by('step-text');
   tabs.setAttribute('aria-label', 'Vues de ' + project.name);
   const isSteps = project.id === 'escalier';
-  const modes = [
-    ['photo', project.mediaLabel || 'Photo'],
-    ['model', 'Vue 3D'],
-  ];
+  const modes = [['photo', project.mediaLabel || 'Photo']];
+  if (modelCaptions[project.id]) modes.push(['model', 'Vue 3D']);
   if (isSteps) {
     modes.push(['plan', 'Plan d’ensemble']);
     const pdf = document.createElement('a');
@@ -206,7 +200,7 @@ function initMedia(project) {
       const id = mode === 'pendule' ? mode : project.id;
       const frame = document.createElement('iframe');
       frame.title = 'Vue 3D interactive — ' + (mode === 'pendule' ? 'Pendule de Taipei 101' : project.name);
-      frame.src = 'assets/portfolio/vue.html?v=3d2#' + id;
+      frame.src = 'assets/portfolio/vue.html?v=3d3#' + id;
       box.append(frame);
       text.textContent = modelCaptions[id] + ' Faites glisser pour tourner et pincez pour zoomer.';
     } else if (isSteps) {
@@ -234,6 +228,10 @@ function initMedia(project) {
       box.append(row);
       text.textContent = project.caption;
     }
+  }
+  if (modes.length === 1) {
+    tabs.remove();
+    return showMedia('photo');
   }
   for (const [mode, label] of modes) {
     const button = document.createElement('button');
@@ -293,7 +291,7 @@ function openStudio() {
     const studio = document.createElement('iframe');
     studio.id = 'studio';
     studio.title = 'L’atelier interactif de Clément Balcon';
-    studio.src = 'atelier.html?v=3d2';
+    studio.src = 'atelier.html?v=3d3';
     document.body.append(studio);
   }
 }

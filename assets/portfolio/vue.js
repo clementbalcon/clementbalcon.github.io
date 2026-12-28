@@ -1,5 +1,5 @@
 import { makeSteps } from './escalier.js';
-import { buildModel } from './modeles/index.js';
+import { buildModel } from './modeles/index.js?v=3d3';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -9,13 +9,16 @@ const views = {
   dashboard: [0.34, 0.2, 1],
   training: [-0.35, 0.25, 1],
   robafis: [-0.85, 0.62, 1],
-  solder: [0.46, 0.44, 1],
   cric: [-0.45, 0.47, 1],
-  nerf: [-0.46, 0.12, -1],
   escalier: [0.9, 0.78, 1.16],
 };
 async function init() {
   const id = location.hash.slice(1) || 'escalier';
+  // Les anciens liens vers ces vues renvoient à la fiche avec l’image CAO.
+  if (id === 'solder' || id === 'nerf') {
+    location.replace('../../index.html#' + id);
+    return;
+  }
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(32, 1, 0.005, 35);
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });

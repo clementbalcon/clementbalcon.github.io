@@ -47,7 +47,7 @@ let renderer;
     import('three/addons/loaders/GLTFLoader.js'),
   ]);
   if (!loading()) return; // Le délai a expiré, conserver la vue 2D.
-  const gltf = await new GLTFLoader().loadAsync('assets/atelier3d/atelier_scene.glb');
+  const gltf = await new GLTFLoader().loadAsync('assets/atelier3d/atelier_scene.glb?v=3d3');
   if (!loading()) return;
   renderer = new THREE.WebGLRenderer({ antialias: true });
 
@@ -113,18 +113,17 @@ let renderer;
   }
 
   // Les points d'ancrage et le décor restent ceux de la scène d'origine.
+  // Matra et le Nerf gardent les images fixes du GLB (feuille et écran).
   // Une ressource manquante conserve l'objet de base du GLB.
   const placements = {
     am25: ['taipei', 0.72, 0.31],
     cardashboard: ['dashboard', 0.39, -0.36],
-    matra: ['solder', 0.68, -0.42],
-    nerf: ['nerf', 0.69, Math.PI - 0.35],
     robafis: ['robafis', 0.47, 0.55],
     tn06: ['cric', 0.53, -0.44],
     training: ['training', 0.35, 0.29],
   };
   try {
-    const { buildModel } = await import('./modeles/index.js');
+    const { buildModel } = await import('./modeles/index.js?v=3d3');
     await Promise.all(
       Object.entries(placements).map(async ([name, [id, scale, angle]]) => {
         const anchor = gltf.scene.getObjectByName('obj_' + name);
@@ -133,9 +132,7 @@ let renderer;
           const model = await buildModel(id, true);
           model.scale.setScalar(scale);
           model.rotation.y = angle;
-          if (id === 'nerf') anchor.position.x = -0.13;
           if (id === 'robafis') anchor.position.x = 0.225;
-          if (id === 'solder') anchor.position.x = -0.635;
           anchor.clear().add(model);
         } catch (error) {
           console.warn('Objet de base conservé', name, error);
@@ -161,7 +158,7 @@ let renderer;
     transparent: true,
     depthWrite: false,
   });
-  for (const name of Object.keys(placements)) {
+  for (const name of [...Object.keys(placements), 'nerf']) {
     const anchor = gltf.scene.getObjectByName('obj_' + name);
     if (!anchor) continue;
     const size = new THREE.Box3().setFromObject(anchor).getSize(new THREE.Vector3());
@@ -221,7 +218,7 @@ let renderer;
     return hit ? groups.get(hit.object) : null;
   }
 
-  // Sur téléphone, le stylo et l'antenne peuvent n'occuper que quelques pixels.
+  // Sur téléphone, les petits objets peuvent n'occuper que quelques pixels.
   function pickNear(x, y, touch = false) {
     updatePointer(x, y);
     const exact = pickGroup();
