@@ -17,7 +17,7 @@ export const projets = [
   { id: 'training', titre: 'Training Tracker', positions: { 3: [8, -1.38, 2.11] } },
   // Face avant du meuble Fusion, au-dessus des bouteilles du niveau supérieur.
   { id: 'meuble-vin', titre: 'Meuble à vin', enCours: true, positions: { 3: [2.848, -0.765, 2.42] } },
-  { id: 'vestiaire', titre: 'Meuble à chaussures', enCours: true, positions: { 3: [-1.28, -0.73, 0.69] } },
+  { id: 'vestiaire', titre: 'Meuble à chaussures', enCours: true, positions: { 3: [-1.21, -0.51, 0.36] } },
   { id: 'skadis', titre: 'SKÅDIS Designer', enCours: true, positions: { 3: [-8.32, -0.98, 0.12] } },
   { id: 'robafis', titre: 'RobAFIS', positions: { 3: [-9.25, -1, 2.53] } },
   { id: 'solder', titre: 'Solder Pen', positions: { 3: [-11.52, -1.39, 0.55] } },

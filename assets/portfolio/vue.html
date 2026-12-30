@@ -47,6 +47,20 @@
         left: 12px;
         right: auto;
       }
+      #abattants {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      @media (max-width: 375px) {
+        #abattants span + span {
+          display: none;
+        }
+        button {
+          padding-inline: 6px;
+        }
+      }
       button:hover {
         color: #ef333b;
       }
@@ -65,6 +79,7 @@
   <body>
     <button id="recentre" hidden>Recentrer</button>
     <button id="rotation" hidden></button>
+    <button id="abattants" hidden><span>Fermer</span><span> les abattants</span></button>
     <div id="wait">Chargement de la vue 3D…</div>
     <script>
       // Les images et les plans de la fiche restent accessibles si un module ne charge pas.
@@ -76,6 +91,6 @@
         }
       }, 12000);
     </script>
-    <script type="module" src="./vue.js?v=rotation2"></script>
+    <script type="module" src="./vue.js?v=rotation3"></script>
   </body>
 </html>

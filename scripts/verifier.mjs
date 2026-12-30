@@ -44,6 +44,7 @@ for (const [i, vue] of points.entries()) {
   for (const id of Object.keys(vue)) assert(maison.some((p) => p.id === id));
 }
 assert(points[3]['meuble-vin'] && points[6]['meuble-vin'] && !points[2]['meuble-vin']);
+assert(points[3].vestiaire && points[7].vestiaire && !points[2].vestiaire);
 assert(existsSync('assets/maison/maison.glb'));
 assert.equal((accueil.match(/data-hotspot=/g) || []).length, objets.length);
 for (const { objet, projet } of objets) {
@@ -74,7 +75,7 @@ for (const p of projects) {
   assert.equal((page.match(/<img /g) || []).length, p.media.length + Number(p.id === 'escalier'));
   assert(!page.includes('Projet suivant') && !page.includes('Tous les projets'));
   const vues = [...page.matchAll(/data-model="([^"]+)"/g)];
-  const attendues = ['nerf', 'maison', 'servante', 'vestiaire', 'skadis', 'visserie'].includes(p.id) ? [] : p.id === 'taipei' ? [p.id, 'pendule'] : [p.id];
+  const attendues = ['nerf', 'maison', 'servante', 'skadis', 'visserie'].includes(p.id) ? [] : p.id === 'taipei' ? [p.id, 'pendule'] : [p.id];
   assert.deepEqual(
     vues.map(([, id]) => id),
     attendues,
@@ -90,6 +91,13 @@ for (const p of projects) {
   }
 }
 assert(existsSync('assets/maison/meuble-vin.glb'));
+const vestiaire = readFileSync('assets/maison/vestiaire.glb');
+const meuble = JSON.parse(vestiaire.toString('utf8', 20, 20 + vestiaire.readUInt32LE(12)));
+assert.deepEqual(
+  meuble.nodes.map((n) => n.extras?.abattant).filter(Number.isInteger).sort((a, b) => a - b),
+  Array.from({ length: 12 }, (_, i) => i),
+  'Les douze pivots du meuble à chaussures sont requis',
+);
 assert(existsSync('training.html') && read('manifest.json').includes('training.html'));
 console.log(
   `OK · Maison et ${projects.length} fiches, ${images} images et ${modeles} vues 3D. Liens locaux vérifiés.`,

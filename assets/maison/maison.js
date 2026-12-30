@@ -1,4 +1,4 @@
-import { projets, parId } from './projets.js';
+import { projets, parId } from './projets.js?v=vestiaire1';
 
 const el = (id) => document.getElementById(id);
 const stockage = 'maison-02-v1';
@@ -172,7 +172,7 @@ window.addEventListener('pageshow', (ev) => {
 });
 // Conserver les liens et les coupes, même si le navigateur n’a pas accès à la puce graphique.
 async function images() {
-  const { largeur, hauteur, points } = await fetch('./assets/maison/vues/points.json').then((r) =>
+  const { largeur, hauteur, points } = await fetch('./assets/maison/vues/points.json?v=vestiaire1').then((r) =>
     r.json(),
   );
   const image = document.createElement('img');
@@ -201,15 +201,16 @@ async function images() {
       index = focus ? 4 : i;
       if (retour?.cellier && points[5]) index = 5;
       if (retour?.vin && points[6]) index = 6;
-      image.src = './assets/maison/vues/' + index + '.png';
+      if (retour?.chaussures && points[7]) index = 7;
+      image.src = './assets/maison/vues/' + index + '.png?v=vestiaire1';
       image.alt =
-        ['Atelier', 'Escalier inox devant le cellier', 'Meuble à vin du sous-sol'][index - 4] ??
+        ['Atelier', 'Escalier inox devant le cellier', 'Meuble à vin du sous-sol', 'Meuble à chaussures du sous-sol'][index - 4] ??
         niveaux[i].textContent;
       raf();
     },
     survol() {},
     memoriser() {
-      return { etage, atelier, cellier: index === 5, vin: index === 6 };
+      return { etage, atelier, cellier: index === 5, vin: index === 6, chaussures: index === 7 };
     },
   };
 }
@@ -227,30 +228,34 @@ async function demarrer() {
   // Un lien direct précise le cadrage. Les retours 3D conservent la caméra réelle.
   const vueDemandee = !retour ? new URLSearchParams(location.search).get('vue') : null;
   const vin = retour?.vin || vueDemandee === 'vin';
-  if (vin || retour?.cellier || vueDemandee === 'cellier') {
+  const chaussures = retour?.chaussures || vueDemandee === 'chaussures';
+  const meuble = chaussures || vin;
+  if (meuble || retour?.cellier || vueDemandee === 'cellier') {
     const [x, y, z] = parId.escalier.positions[0];
-    const azimut = ((vin ? 193 : 200) * Math.PI) / 180;
-    const elevation = ((vin ? 36 : 33) * Math.PI) / 180;
+    const azimut = ((chaussures ? 177 : vin ? 193 : 200) * Math.PI) / 180;
+    const elevation = ((chaussures ? 60 : vin ? 36 : 33) * Math.PI) / 180;
     retour = {
-      etage: vin ? 3 : 0,
+      etage: meuble ? 3 : 0,
       atelier: false,
-      cellier: !vin,
+      cellier: !meuble,
+      chaussures,
       vin,
-      centre: vin ? [2.848, -1.54, 2.58] : [x, y + 0.55, z],
+      centre: chaussures ? [-1.21, -1.378, 0.5745] : vin ? [2.848, -1.54, 2.58] : [x, y + 0.55, z],
       dir: [
         Math.sin(azimut) * Math.cos(elevation),
         Math.sin(elevation),
         Math.cos(azimut) * Math.cos(elevation),
       ],
-      ratio: vin ? 1 : 9,
+      ratio: meuble ? 1 : 9,
       reperes: retour?.reperes ?? true,
     };
-    if (vin) {
+    if (meuble) {
       // Projeter les trois dimensions pour laisser les pieds et le sommet dans le cadre.
       const a = Math.abs(Math.sin(azimut)),
         b = Math.abs(Math.cos(azimut));
-      const largeur = 1.29 * b + 0.374 * a;
-      const hauteur = 1.6705 * Math.cos(elevation) + (1.29 * a + 0.374 * b) * Math.sin(elevation);
+      const [l, h, p] = chaussures ? [2.36, 1.96, 0.431] : [1.29, 1.6705, 0.374];
+      const largeur = l * b + p * a;
+      const hauteur = h * Math.cos(elevation) + (l * a + p * b) * Math.sin(elevation);
       const paysage = matchMedia('(max-height:540px) and (orientation:landscape)').matches;
       const compact = matchMedia('(max-width:850px),(max-aspect-ratio:1/1)').matches;
       const libre = vue.clientHeight - (paysage ? 116 : compact ? 232 : 171);
@@ -259,7 +264,7 @@ async function demarrer() {
   }
   afficherReperes(retour?.reperes ?? true);
   try {
-    const { scene3D } = await import('./scene.js');
+    const { scene3D } = await import('./scene.js?v=vestiaire1');
     scene = await scene3D(vue, { placer, survol, ouvrir });
   } catch (e) {
     console.warn('Vue fixe utilisée pour la maison', e);

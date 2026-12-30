@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ombres } from './ombres.js';
 import { boite } from './boite.js';
 import { buildModel } from '../portfolio/modeles/index.js';
-import { parId } from './projets.js';
+import { parId } from './projets.js?v=vestiaire1';
 
 const V = T.Vector3,
   rad = T.MathUtils.degToRad,
@@ -108,7 +108,7 @@ export async function scene3D(zone, ui) {
     });
   }
   const [modele, stylo, robot, tour] = await Promise.all([
-    fetch(new URL('./maison.glb', import.meta.url))
+    fetch(new URL('./maison.glb?v=vestiaire1', import.meta.url))
       .then((r) => r.arrayBuffer())
       .then((buf) => new GLTFLoader().parseAsync(buf, '')),
     buildModel('solder', true),
@@ -116,44 +116,53 @@ export async function scene3D(zone, ui) {
     buildModel('taipei', true),
   ]);
   ajouter(modele.scene);
-  // Le meuble d’Archicad sert aussi au cadrage et au clic. Près du meuble,
-  // remplacer uniquement son rendu par les pièces instanciées du STEP Fusion.
-  const meubleVin = lots.find((m) => m.userData.action === 'meuble-vin');
-  const piecesVin = [];
-  let detailVin, demandeVin = false;
-  function afficherVin() {
-    if (!meubleVin) return;
+  // L’export Archicad assure le cadrage et le clic. En gros plan, seules les
+  // pièces du meuble visible sont chargées, à la même échelle que sur sa fiche.
+  const pieces = [];
+  const frustum = new T.Frustum();
+  const projection = new T.Matrix4();
+  const meubles = ['meuble-vin', 'vestiaire'].map((id) => {
+    const base = lots.find((m) => m.userData.action === id);
+    if (!base) return null;
+    return { id, base, boite: new T.Box3().setFromObject(base), detail: null, demande: false };
+  }).filter(Boolean);
+  function afficherDetails() {
     const proche = etage === 3 && !atelier && camera.zoom > 95;
-    if (proche && !demandeVin) {
-      demandeVin = true;
-      new GLTFLoader().load(
-        new URL('./meuble-vin.glb', import.meta.url).href,
-        ({ scene: objet }) => {
-          const boite = new T.Box3().setFromObject(meubleVin);
-          boite.getCenter(objet.position);
-          objet.position.y = boite.min.y;
-          objet.traverse((m) => {
-            if (!m.isMesh) return;
-            m.castShadow = m.receiveShadow = true;
-            m.userData.action = 'meuble-vin';
-            // Les profilés partagent une même matière.
-            if (!piecesVin.some((p) => p.material === m.material)) {
-              piecesVin.push(m);
-              eclairer(m, actif);
-            }
-          });
-          objet.visible = false;
-          scene.add(objet);
-          detailVin = objet;
-          raf();
-        },
-        undefined,
-        () => console.warn('Vue rapprochée indisponible, meuble Archicad conservé.'),
-      );
+    if (proche) {
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     }
-    if (detailVin && detailVin.visible !== proche) {
-      detailVin.visible = proche;
-      renderer.shadowMap.needsUpdate = true;
+    for (const meuble of meubles) {
+      const montrer = proche && frustum.intersectsBox(meuble.boite);
+      if (montrer && !meuble.demande) {
+        meuble.demande = true;
+        new GLTFLoader().load(
+          new URL('./' + meuble.id + '.glb', import.meta.url).href,
+          ({ scene: objet }) => {
+            meuble.boite.getCenter(objet.position);
+            objet.position.y = meuble.boite.min.y;
+            objet.traverse((m) => {
+              if (!m.isMesh) return;
+              m.castShadow = m.receiveShadow = true;
+              m.userData.action = meuble.id;
+              if (!pieces.some((p) => p.material === m.material)) {
+                pieces.push(m);
+                eclairer(m, actif);
+              }
+            });
+            objet.visible = false;
+            scene.add(objet);
+            meuble.detail = objet;
+            raf();
+          },
+          undefined,
+          () => console.warn('Vue rapprochée indisponible, meuble Archicad conservé.', meuble.id),
+        );
+      }
+      if (meuble.detail && meuble.detail.visible !== montrer) {
+        meuble.detail.visible = montrer;
+        renderer.shadowMap.needsUpdate = true;
+      }
     }
   }
   const boiteAuxLettres = boite();
@@ -355,10 +364,10 @@ export async function scene3D(zone, ui) {
       if (t < 1) raf();
       else anim = null;
     }
-    afficherVin();
-    if (detailVin?.visible) meubleVin.visible = false;
+    afficherDetails();
+    for (const m of meubles) if (m.detail?.visible) m.base.visible = false;
     rendre(etage);
-    if (detailVin?.visible) meubleVin.visible = true;
+    for (const m of meubles) if (m.detail?.visible) m.base.visible = true;
     ui.placer((xyz, id) => {
       if (id === 'escalier' && marchesMasquees(xyz)) return [-100, -100];
       point.set(...xyz).project(camera);
@@ -391,7 +400,7 @@ export async function scene3D(zone, ui) {
   function survol(id) {
     if (id === actif) return;
     for (const m of lots) eclairer(m, id);
-    for (const m of piecesVin) eclairer(m, id);
+    for (const m of pieces) eclairer(m, id);
     actif = id;
     raf();
   }

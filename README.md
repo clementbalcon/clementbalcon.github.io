@@ -2,13 +2,13 @@
 
 [La maison](https://clementbalcon.fr/) permet de découvrir quatorze projets. Le survol identifie l’objet. Un clic ou un toucher ouvre sa fiche. Le bouton « Projets » donne aussi accès aux fiches par étage. Les liens « Retour à la maison » retrouvent le cadrage précédent dans le même onglet. Le contact s’ouvre depuis l’enveloppe ou la boîte aux lettres.
 
-Deux vues rapprochées permettent d’ouvrir directement la visite sur [le meuble à vin](https://clementbalcon.fr/?vue=vin) ou [l’escalier du cellier](https://clementbalcon.fr/?vue=cellier). Si WebGL est indisponible, les images fixes conservent les repères cliquables.
+Trois vues rapprochées permettent d’ouvrir directement la visite sur [le meuble à chaussures](https://clementbalcon.fr/?vue=chaussures), [le meuble à vin](https://clementbalcon.fr/?vue=vin) ou [l’escalier du cellier](https://clementbalcon.fr/?vue=cellier). Si WebGL est indisponible, les images fixes conservent les repères cliquables.
 
 ## Lire une fiche
 
 Chaque fiche reprend le fond sombre de la maison et les mêmes rubriques dans le même ordre. « Objectif », « Réalisation » et « Résultat » résument le projet. « Détails du projet » donne accès au contexte, à l’équipe et aux explications techniques. Les documents et les liens disponibles restent visibles même lorsque les détails sont repliés.
 
-Sur ordinateur, le visuel reste à gauche pendant la lecture. Sur téléphone, il se place sous le titre. Huit projets s’ouvrent sur une vue 3D quand le navigateur le permet. Avec la réduction des animations, une image s’affiche en premier. Le stylo et le meuble à vin tournent sur leur fiche jusqu’à une interaction ou une mise en pause. Le dessin du stylo reste disponible dans « Modélisation ». Le Nerf garde ses vues fixes.
+Sur ordinateur, le visuel reste à gauche pendant la lecture. Sur téléphone, il se place sous le titre. Neuf projets s’ouvrent sur une vue 3D quand le navigateur le permet. Avec la réduction des animations, une image s’affiche en premier. Le stylo, le meuble à vin et le meuble à chaussures tournent sur leur fiche jusqu’à une interaction ou une mise en pause. Le bouton « Ouvrir les abattants » montre deux rangées du meuble à chaussures en position ouverte. Le dessin du stylo reste disponible dans « Modélisation ». Le Nerf garde ses vues fixes.
 
 ## Où modifier le site
 
@@ -34,7 +34,7 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Le générateur renouvelle le sommaire de `index.html`, les quatorze fiches de `projets/`, les anciens liens de compatibilité et `atelier-original.html`. Les changements manuels dans ces parties seront écrasés à la génération suivante.
 
-Le modèle de la visite est `assets/maison/maison.glb`. La fiche du meuble et le gros plan de la visite partagent le modèle détaillé `assets/maison/meuble-vin.glb`. Les pièces répétées du meuble utilisent l’extension glTF `EXT_mesh_gpu_instancing`. Pour une mise à jour, vérifier le cadrage et les images de secours. Les fichiers de conception et les sauvegardes restent hors du dépôt.
+Le modèle de la visite est `assets/maison/maison.glb`. Les fiches et les vues rapprochées de la maison utilisent les mêmes modèles détaillés, `assets/maison/meuble-vin.glb` et `assets/maison/vestiaire.glb`. Les douze pivots du vestiaire sont numérotés de 0 à 11. Les pièces répétées du meuble à vin utilisent l’extension glTF `EXT_mesh_gpu_instancing`. Pour une mise à jour, vérifier le cadrage et les images de secours. Les fichiers de conception et les sauvegardes restent hors du dépôt.
 
 ## Points à préserver
 

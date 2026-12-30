@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const views = {
   'meuble-vin': [-0.38, 0.27, -1],
+  vestiaire: [-0.34, 0.19, -1],
   solder: [0.26, 0.39, 1],
   taipei: [0.45, 0.18, 1],
   pendule: [0.38, 0.29, 1],
@@ -14,15 +15,66 @@ const views = {
   cric: [-0.45, 0.47, 1],
   escalier: [0.9, 0.78, 1.16],
 };
+function mobilier(id) {
+  return id === 'meuble-vin' || id === 'vestiaire';
+}
 async function chargerModele(id) {
   if (id === 'escalier') return makeSteps(T, true);
-  if (id === 'meuble-vin') {
+  if (mobilier(id)) {
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-    const url = new URL('../maison/meuble-vin.glb', import.meta.url);
+    const url = new URL('../maison/' + id + '.glb', import.meta.url);
     const modele = await new GLTFLoader().loadAsync(url.href);
     return modele.scene;
   }
   return buildModel(id);
+}
+
+// L’exemple de Fusion ouvre la troisième rangée à gauche et la cinquième à droite.
+function pivotsDuVestiaire(object) {
+  const portes = [];
+  object.traverse((noeud) => {
+    const n = noeud.userData.abattant;
+    if (Number.isInteger(n)) portes[n] = noeud;
+  });
+  return (ouverture) => {
+    portes[2].rotation.x = -Math.PI / 2 * ouverture;
+    portes[10].rotation.x = T.MathUtils.degToRad(-55) * ouverture;
+  };
+}
+
+function commandeAbattants(appliquer, draw, pause, preference) {
+  const bouton = document.querySelector('#abattants');
+  let ouverture = 1, cible = 1, frame = 0;
+  function afficher(t) {
+    ouverture = t;
+    appliquer(t);
+    draw();
+  }
+  function libelle() {
+    const action = cible ? 'Fermer' : 'Ouvrir';
+    bouton.firstElementChild.textContent = action;
+    bouton.setAttribute('aria-label', action + ' les abattants');
+  }
+  bouton.hidden = false;
+  libelle();
+  bouton.onclick = () => {
+    pause();
+    cancelAnimationFrame(frame);
+    cible = 1 - cible;
+    libelle();
+    if (preference.matches || ouverture === cible) return afficher(cible);
+    const depart = ouverture, debut = performance.now();
+    function animer(temps) {
+      const t = T.MathUtils.smoothstep(temps - debut, 0, 480 * Math.abs(cible - depart));
+      afficher(T.MathUtils.lerp(depart, cible, t));
+      if (t < 1) frame = requestAnimationFrame(animer);
+    }
+    frame = requestAnimationFrame(animer);
+  };
+  preference.addEventListener('change', () => {
+    cancelAnimationFrame(frame);
+    afficher(cible);
+  });
 }
 
 async function init() {
@@ -36,10 +88,16 @@ async function init() {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   const object = await chargerModele(id);
-  const tournant = id === 'solder' || id === 'meuble-vin';
+  const tournant = id === 'solder' || mobilier(id);
   scene.add(object, new T.HemisphereLight(0xfffcf8, 0xb4b6c4, 1.55));
-  const bounds = new T.Box3().setFromObject(object),
-    center = bounds.getCenter(new T.Vector3());
+  const bounds = new T.Box3().setFromObject(object);
+  const abattants = id === 'vestiaire' ? pivotsDuVestiaire(object) : null;
+  if (abattants) {
+    // Conserver le même centre et le même cadrage, ouvert ou fermé.
+    abattants(1);
+    bounds.expandByObject(object);
+  }
+  const center = bounds.getCenter(new T.Vector3());
   for (const [x, y, z, color, intensity] of [
     [-2, 4, 2, 0xfff0da, 2.1],
     [3, 2, -3, 0xe2f3ff, 2.55],
@@ -92,7 +150,7 @@ async function init() {
     const right = new T.Vector3().crossVectors(camera.up, direction).normalize(),
       up = new T.Vector3().crossVectors(direction, right);
     const point = new T.Vector3(),
-      tan = Math.tan((camera.fov * Math.PI) / 360) * 0.84;
+      tan = Math.tan((camera.fov * Math.PI) / 360) * (abattants ? 0.94 : 0.84);
     let distance = 0;
     function cadrer() {
       point.sub(center);
@@ -102,7 +160,17 @@ async function init() {
           Math.max(Math.abs(point.dot(right)) / camera.aspect, Math.abs(point.dot(up))) / tan,
       );
     }
-    if (id === 'meuble-vin') {
+    if (abattants) {
+      // Le volume balayé par les abattants doit rester visible pendant un tour complet.
+      const rayon = Math.hypot(bounds.max.x - center.x, bounds.max.z - center.z);
+      for (let i = 0; i < 32; i++) {
+        const angle = (i * Math.PI) / 16;
+        for (const y of [bounds.min.y, bounds.max.y]) {
+          point.set(center.x + rayon * Math.cos(angle), y, center.z + rayon * Math.sin(angle));
+          cadrer();
+        }
+      }
+    } else if (id === 'meuble-vin') {
       // La boîte globale tient compte de toutes les instances des bouteilles et des rails.
       for (const x of [bounds.min.x, bounds.max.x])
         for (const y of [bounds.min.y, bounds.max.y])
@@ -130,9 +198,9 @@ async function init() {
   function resize() {
     if (!innerWidth || !innerHeight) return;
     // Réserver la rangée de commandes sur les petits écrans.
-    const bas = id === 'meuble-vin' && innerHeight < 460 ? 42 : 0;
+    const bas = abattants ? 48 : id === 'meuble-vin' && innerHeight < 460 ? 42 : 0;
     camera.aspect = innerWidth / (innerHeight - bas);
-    if (id === 'meuble-vin') camera.setViewOffset(innerWidth, innerHeight - bas, 0, 0, innerWidth, innerHeight);
+    if (mobilier(id)) camera.setViewOffset(innerWidth, innerHeight - bas, 0, 0, innerWidth, innerHeight);
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
     reset();
@@ -167,6 +235,7 @@ async function init() {
     function pause() {
       play(false);
     }
+    if (abattants) commandeAbattants(abattants, draw, pause, preference);
     rotation.hidden = false;
     rotation.onclick = () => play(!controls.autoRotate);
     controls.addEventListener('start', pause);
