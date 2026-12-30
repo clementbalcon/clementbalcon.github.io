@@ -203,7 +203,7 @@ async function images() {
       if (retour?.vin && points[6]) index = 6;
       if (retour?.chaussures && points[7]) index = 7;
       if (retour?.servante && points[8]) index = 8;
-      image.src = './assets/maison/vues/' + index + '.png?v=palissade9';
+      image.src = './assets/maison/vues/' + index + '.png?v=cloison1';
       image.alt =
         ['Atelier', 'Escalier inox devant le cellier', 'Meuble à vin du sous-sol', 'Meuble à chaussures du sous-sol', 'Servante FACOM dans l’atelier'][index - 4] ??
         niveaux[i].textContent;
@@ -270,7 +270,7 @@ async function demarrer() {
   }
   afficherReperes(retour?.reperes ?? true);
   try {
-    const { scene3D } = await import('./scene.js?v=palissade9');
+    const { scene3D } = await import('./scene.js?v=cloison1');
     scene = await scene3D(vue, { placer, survol, ouvrir });
   } catch (e) {
     console.warn('Vue fixe utilisée pour la maison', e);
