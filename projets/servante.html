@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon-portfolio.png?v=cb1" sizes="180x180">
   <link rel="stylesheet" href="../assets/portfolio/portfolio.css?v=cb2">
   <link rel="stylesheet" href="../assets/portfolio/medias.css?v=studio2">
-  <script defer src="../assets/portfolio/medias.js?v=rotation3"></script>
+  <script defer src="../assets/portfolio/medias.js?v=rotation4"></script>
 </head>
 <body>
   <header>
@@ -32,11 +32,15 @@
       </div>
       <section class="media" aria-label="Visuels du projet Servante FACOM">
       <div class="media-tabs" role="group" aria-label="Choisir une vue" hidden>
+        <button type="button" data-mode="model">Vue 3D</button>
         <button type="button" data-mode="photos">Vues du modèle</button>
+      </div>
+      <div data-panel="model" data-model="servante" hidden>
+        <figure><figcaption>Cliquez sur un tiroir ou son numéro pour l’ouvrir ou le fermer. Faites glisser pour tourner.</figcaption></figure>
       </div>
       <div data-panel="photos">
         <figure>
-          <img loading="eager" decoding="async" src="../assets/portfolio/images/servante.webp" alt="Maquette de la servante rouge, deuxième tiroir ouvert avec ses bacs de visserie.">
+          <img loading="lazy" decoding="async" src="../assets/portfolio/images/servante.webp" alt="Maquette de la servante rouge, deuxième tiroir ouvert avec ses bacs de visserie.">
           <figcaption>La servante et son deuxième tiroir aménagé dans Fusion.</figcaption>
         </figure>
         <figure>

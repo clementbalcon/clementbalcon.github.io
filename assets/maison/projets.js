@@ -21,7 +21,7 @@ export const projets = [
   { id: 'skadis', titre: 'SKÅDIS Designer', enCours: true, positions: { 3: [-8.32, -0.98, 0.12] } },
   { id: 'robafis', titre: 'RobAFIS', positions: { 3: [-9.25, -1, 2.53] } },
   { id: 'solder', titre: 'Solder Pen', positions: { 3: [-11.52, -1.39, 0.55] } },
-  { id: 'servante', titre: 'Servante FACOM', enCours: true, positions: { 3: [-11.86, -1.34, 2.45] } },
+  { id: 'servante', titre: 'Servante FACOM', enCours: true, orientation: 135, positions: { 3: [-11.94680217, -1.383, 2.53673528] } },
   { id: 'visserie', titre: 'Visserie Studio', enCours: true, positions: { 3: [-12.47, -1.6, 1.5] } },
 ];
 for (const p of projets) {

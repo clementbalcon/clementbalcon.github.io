@@ -45,6 +45,7 @@ for (const [i, vue] of points.entries()) {
 }
 assert(points[3]['meuble-vin'] && points[6]['meuble-vin'] && !points[2]['meuble-vin']);
 assert(points[3].vestiaire && points[7].vestiaire && !points[2].vestiaire);
+assert(points[3].servante && points[4].servante && points[8].servante && !points[2].servante);
 assert(existsSync('assets/maison/maison.glb'));
 assert.equal((accueil.match(/data-hotspot=/g) || []).length, objets.length);
 for (const { objet, projet } of objets) {
@@ -75,7 +76,7 @@ for (const p of projects) {
   assert.equal((page.match(/<img /g) || []).length, p.media.length + Number(p.id === 'escalier'));
   assert(!page.includes('Projet suivant') && !page.includes('Tous les projets'));
   const vues = [...page.matchAll(/data-model="([^"]+)"/g)];
-  const attendues = ['nerf', 'maison', 'servante', 'skadis', 'visserie'].includes(p.id) ? [] : p.id === 'taipei' ? [p.id, 'pendule'] : [p.id];
+  const attendues = ['nerf', 'maison', 'skadis', 'visserie'].includes(p.id) ? [] : p.id === 'taipei' ? [p.id, 'pendule'] : [p.id];
   assert.deepEqual(
     vues.map(([, id]) => id),
     attendues,
@@ -97,6 +98,13 @@ assert.deepEqual(
   meuble.nodes.map((n) => n.extras?.abattant).filter(Number.isInteger).sort((a, b) => a - b),
   Array.from({ length: 12 }, (_, i) => i),
   'Les douze pivots du meuble à chaussures sont requis',
+);
+const servante = readFileSync('assets/maison/servante.glb');
+const facom = JSON.parse(servante.toString('utf8', 20, 20 + servante.readUInt32LE(12)));
+assert.deepEqual(
+  facom.nodes.map((n) => n.extras?.tiroir).filter(Number.isInteger).sort((a, b) => a - b),
+  [1, 2, 3, 4, 5],
+  'Les cinq tiroirs mobiles de la servante sont requis',
 );
 assert(existsSync('training.html') && read('manifest.json').includes('training.html'));
 console.log(

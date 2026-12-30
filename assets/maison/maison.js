@@ -1,4 +1,4 @@
-import { projets, parId } from './projets.js?v=vestiaire1';
+import { projets, parId } from './projets.js?v=facom1';
 
 const el = (id) => document.getElementById(id);
 const stockage = 'maison-02-v1';
@@ -172,7 +172,7 @@ window.addEventListener('pageshow', (ev) => {
 });
 // Conserver les liens et les coupes, même si le navigateur n’a pas accès à la puce graphique.
 async function images() {
-  const { largeur, hauteur, points } = await fetch('./assets/maison/vues/points.json?v=vestiaire1').then((r) =>
+  const { largeur, hauteur, points } = await fetch('./assets/maison/vues/points.json?v=facom1').then((r) =>
     r.json(),
   );
   const image = document.createElement('img');
@@ -202,15 +202,16 @@ async function images() {
       if (retour?.cellier && points[5]) index = 5;
       if (retour?.vin && points[6]) index = 6;
       if (retour?.chaussures && points[7]) index = 7;
-      image.src = './assets/maison/vues/' + index + '.png?v=vestiaire1';
+      if (retour?.servante && points[8]) index = 8;
+      image.src = './assets/maison/vues/' + index + '.png?v=facom1';
       image.alt =
-        ['Atelier', 'Escalier inox devant le cellier', 'Meuble à vin du sous-sol', 'Meuble à chaussures du sous-sol'][index - 4] ??
+        ['Atelier', 'Escalier inox devant le cellier', 'Meuble à vin du sous-sol', 'Meuble à chaussures du sous-sol', 'Servante FACOM dans l’atelier'][index - 4] ??
         niveaux[i].textContent;
       raf();
     },
     survol() {},
     memoriser() {
-      return { etage, atelier, cellier: index === 5, vin: index === 6, chaussures: index === 7 };
+      return { etage, atelier, cellier: index === 5, vin: index === 6, chaussures: index === 7, servante: index === 8 };
     },
   };
 }
@@ -227,20 +228,24 @@ async function demarrer() {
   if (!niveaux[retour?.etage]) retour = null;
   // Un lien direct précise le cadrage. Les retours 3D conservent la caméra réelle.
   const vueDemandee = !retour ? new URLSearchParams(location.search).get('vue') : null;
-  const vin = retour?.vin || vueDemandee === 'vin';
-  const chaussures = retour?.chaussures || vueDemandee === 'chaussures';
-  const meuble = chaussures || vin;
+  const [sx, sy, sz] = parId.servante.positions[3];
+  const meuble = [
+    { vue: 'vin', centre: [2.848, -1.54, 2.58], azimut: 193, elevation: 36, dimensions: [1.29, 1.6705, 0.374] },
+    { vue: 'chaussures', centre: [-1.21, -1.378, 0.5745], azimut: 177, elevation: 60, dimensions: [2.36, 1.96, 0.431] },
+    {
+      vue: 'servante', centre: [sx, sy - 0.486, sz], azimut: 110, elevation: 33,
+      orientation: parId.servante.orientation, dimensions: [0.779, 0.972, 0.515],
+    },
+  ].find((m) => retour?.[m.vue] || vueDemandee === m.vue);
   if (meuble || retour?.cellier || vueDemandee === 'cellier') {
     const [x, y, z] = parId.escalier.positions[0];
-    const azimut = ((chaussures ? 177 : vin ? 193 : 200) * Math.PI) / 180;
-    const elevation = ((chaussures ? 60 : vin ? 36 : 33) * Math.PI) / 180;
+    const azimut = ((meuble?.azimut ?? 200) * Math.PI) / 180;
+    const elevation = ((meuble?.elevation ?? 33) * Math.PI) / 180;
     retour = {
       etage: meuble ? 3 : 0,
-      atelier: false,
-      cellier: !meuble,
-      chaussures,
-      vin,
-      centre: chaussures ? [-1.21, -1.378, 0.5745] : vin ? [2.848, -1.54, 2.58] : [x, y + 0.55, z],
+      atelier: meuble?.vue === 'servante',
+      [meuble?.vue ?? 'cellier']: true,
+      centre: meuble?.centre ?? [x, y + 0.55, z],
       dir: [
         Math.sin(azimut) * Math.cos(elevation),
         Math.sin(elevation),
@@ -251,9 +256,10 @@ async function demarrer() {
     };
     if (meuble) {
       // Projeter les trois dimensions pour laisser les pieds et le sommet dans le cadre.
-      const a = Math.abs(Math.sin(azimut)),
-        b = Math.abs(Math.cos(azimut));
-      const [l, h, p] = chaussures ? [2.36, 1.96, 0.431] : [1.29, 1.6705, 0.374];
+      const angle = azimut - ((meuble.orientation ?? 0) * Math.PI) / 180;
+      const a = Math.abs(Math.sin(angle)),
+        b = Math.abs(Math.cos(angle));
+      const [l, h, p] = meuble.dimensions;
       const largeur = l * b + p * a;
       const hauteur = h * Math.cos(elevation) + (l * a + p * b) * Math.sin(elevation);
       const paysage = matchMedia('(max-height:540px) and (orientation:landscape)').matches;
@@ -264,7 +270,7 @@ async function demarrer() {
   }
   afficherReperes(retour?.reperes ?? true);
   try {
-    const { scene3D } = await import('./scene.js?v=vestiaire1');
+    const { scene3D } = await import('./scene.js?v=facom1');
     scene = await scene3D(vue, { placer, survol, ouvrir });
   } catch (e) {
     console.warn('Vue fixe utilisée pour la maison', e);

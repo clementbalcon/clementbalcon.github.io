@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const views = {
   'meuble-vin': [-0.38, 0.27, -1],
   vestiaire: [-0.34, 0.19, -1],
+  servante: [-0.59, 0.7, 1],
   solder: [0.26, 0.39, 1],
   taipei: [0.45, 0.18, 1],
   pendule: [0.38, 0.29, 1],
@@ -16,7 +17,7 @@ const views = {
   escalier: [0.9, 0.78, 1.16],
 };
 function mobilier(id) {
-  return id === 'meuble-vin' || id === 'vestiaire';
+  return id === 'meuble-vin' || id === 'vestiaire' || id === 'servante';
 }
 async function chargerModele(id) {
   if (id === 'escalier') return makeSteps(T, true);
@@ -77,6 +78,94 @@ function commandeAbattants(appliquer, draw, pause, preference) {
   });
 }
 
+// La course de 460 mm est celle simulée dans Fusion. Les grilles et les bacs
+// sont enfants des tiroirs, donc la translation s'applique à l'ensemble.
+function glissieres(object, bounds) {
+  const tiroirs = new Map();
+  object.traverse((noeud) => {
+    const n = noeud.userData.tiroir;
+    if (!Number.isInteger(n)) return;
+    const ferme = noeud.position.z;
+    const placer = (fraction) => {
+      noeud.position.z = ferme + 0.46 * fraction;
+    };
+    placer(1);
+    bounds.expandByObject(noeud);
+    placer(n === 2 ? 1 : 0);
+    tiroirs.set(n, placer);
+  });
+  return tiroirs;
+}
+
+function commandeTiroirs(tiroirs, object, canvas, camera, draw, pause, preference) {
+  const groupe = document.querySelector('#tiroirs');
+  const boutons = groupe.querySelectorAll('button');
+  let actif = 2, cible = 2, ouverture = 1, frame = 0;
+  function annoncer() {
+    for (const bouton of boutons)
+      bouton.setAttribute('aria-pressed', Number(bouton.dataset.tiroir) === cible);
+  }
+  function placer(t) {
+    ouverture = t;
+    tiroirs.get(actif)(t);
+    draw();
+  }
+  function terminer() {
+    cancelAnimationFrame(frame);
+    tiroirs.get(actif)(0);
+    if (cible) actif = cible;
+    placer(cible ? 1 : 0);
+  }
+  function choisir(n) {
+    pause();
+    cancelAnimationFrame(frame);
+    cible = n === cible ? 0 : n;
+    annoncer();
+    if (preference.matches) return terminer();
+    // Fermer le tiroir en cours avant d'en ouvrir un autre, même après un clic rapide.
+    function coulisser(fin) {
+      const depart = ouverture, debut = performance.now(), duree = 340 * Math.abs(fin - depart);
+      function animer(temps) {
+        const t = duree ? T.MathUtils.smoothstep(temps - debut, 0, duree) : 1;
+        placer(T.MathUtils.lerp(depart, fin, t));
+        if (t < 1) frame = requestAnimationFrame(animer);
+        else if (!fin && cible) {
+          actif = cible;
+          coulisser(1);
+        }
+      }
+      frame = requestAnimationFrame(animer);
+    }
+    coulisser(cible === actif ? 1 : 0);
+  }
+  for (const bouton of boutons) bouton.onclick = () => choisir(Number(bouton.dataset.tiroir));
+  annoncer();
+  groupe.hidden = false;
+  preference.addEventListener('change', terminer);
+
+  // Ne retenir qu'un appui simple sur la première surface visible. Un glissement
+  // ou un pincement à deux doigts reste réservé à la caméra.
+  let depart;
+  canvas.addEventListener('pointerdown', (e) => {
+    depart = e.isPrimary && e.button === 0 ? e : null;
+  });
+  canvas.addEventListener('pointercancel', () => { depart = null; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (depart && Math.hypot(e.clientX - depart.clientX, e.clientY - depart.clientY) > 5) depart = null;
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!depart || depart.pointerId !== e.pointerId) return;
+    const deplacement = Math.hypot(e.clientX - depart.clientX, e.clientY - depart.clientY);
+    depart = null;
+    if (deplacement > 5) return;
+    const rayon = new T.Raycaster();
+    rayon.setFromCamera({ x: (2 * e.clientX) / innerWidth - 1, y: 1 - (2 * e.clientY) / innerHeight }, camera);
+    let objet = rayon.intersectObject(object, true)[0]?.object;
+    while (objet && !tiroirs.has(objet.userData.tiroir)) objet = objet.parent;
+    if (objet) choisir(objet.userData.tiroir);
+  });
+}
+
 async function init() {
   const id = location.hash.slice(1) || 'escalier';
   if (id === 'nerf') {
@@ -92,6 +181,8 @@ async function init() {
   scene.add(object, new T.HemisphereLight(0xfffcf8, 0xb4b6c4, 1.55));
   const bounds = new T.Box3().setFromObject(object);
   const abattants = id === 'vestiaire' ? pivotsDuVestiaire(object) : null;
+  const tiroirs = id === 'servante' ? glissieres(object, bounds) : null;
+  if (tiroirs) document.body.classList.add('servante');
   if (abattants) {
     // Conserver le même centre et le même cadrage, ouvert ou fermé.
     abattants(1);
@@ -150,7 +241,7 @@ async function init() {
     const right = new T.Vector3().crossVectors(camera.up, direction).normalize(),
       up = new T.Vector3().crossVectors(direction, right);
     const point = new T.Vector3(),
-      tan = Math.tan((camera.fov * Math.PI) / 360) * (abattants ? 0.94 : 0.84);
+      tan = Math.tan((camera.fov * Math.PI) / 360) * (tiroirs ? 1 : abattants ? 0.94 : 0.84);
     let distance = 0;
     function cadrer() {
       point.sub(center);
@@ -160,8 +251,8 @@ async function init() {
           Math.max(Math.abs(point.dot(right)) / camera.aspect, Math.abs(point.dot(up))) / tan,
       );
     }
-    if (abattants) {
-      // Le volume balayé par les abattants doit rester visible pendant un tour complet.
+    if (abattants || tiroirs) {
+      // Garder les parties mobiles dans le cadre pendant un tour complet.
       const rayon = Math.hypot(bounds.max.x - center.x, bounds.max.z - center.z);
       for (let i = 0; i < 32; i++) {
         const angle = (i * Math.PI) / 16;
@@ -198,7 +289,7 @@ async function init() {
   function resize() {
     if (!innerWidth || !innerHeight) return;
     // Réserver la rangée de commandes sur les petits écrans.
-    const bas = abattants ? 48 : id === 'meuble-vin' && innerHeight < 460 ? 42 : 0;
+    const bas = abattants || tiroirs ? 48 : id === 'meuble-vin' && innerHeight < 460 ? 42 : 0;
     camera.aspect = innerWidth / (innerHeight - bas);
     if (mobilier(id)) camera.setViewOffset(innerWidth, innerHeight - bas, 0, 0, innerWidth, innerHeight);
     camera.updateProjectionMatrix();
@@ -227,7 +318,9 @@ async function init() {
       if (controls.autoRotate && visible && !document.hidden) frame = requestAnimationFrame(tick);
     }
     function play(active) {
+      if (tiroirs && controls.autoRotate && !active) button.hidden = false;
       controls.autoRotate = active;
+      rotation.classList.toggle('en-rotation', active);
       rotation.textContent = active ? 'Pause' : 'Rotation';
       rotation.setAttribute('aria-label', active ? 'Mettre la rotation en pause' : 'Lancer la rotation');
       sync();
@@ -236,6 +329,7 @@ async function init() {
       play(false);
     }
     if (abattants) commandeAbattants(abattants, draw, pause, preference);
+    if (tiroirs) commandeTiroirs(tiroirs, object, canvas, camera, draw, pause, preference);
     rotation.hidden = false;
     rotation.onclick = () => play(!controls.autoRotate);
     controls.addEventListener('start', pause);

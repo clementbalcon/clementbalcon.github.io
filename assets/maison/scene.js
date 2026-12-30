@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ombres } from './ombres.js';
 import { boite } from './boite.js';
 import { buildModel } from '../portfolio/modeles/index.js';
-import { parId } from './projets.js?v=vestiaire1';
+import { parId } from './projets.js?v=facom1';
 
 const V = T.Vector3,
   rad = T.MathUtils.degToRad,
@@ -108,7 +108,7 @@ export async function scene3D(zone, ui) {
     });
   }
   const [modele, stylo, robot, tour] = await Promise.all([
-    fetch(new URL('./maison.glb?v=vestiaire1', import.meta.url))
+    fetch(new URL('./maison.glb?v=facom1', import.meta.url))
       .then((r) => r.arrayBuffer())
       .then((buf) => new GLTFLoader().parseAsync(buf, '')),
     buildModel('solder', true),
@@ -121,25 +121,29 @@ export async function scene3D(zone, ui) {
   const pieces = [];
   const frustum = new T.Frustum();
   const projection = new T.Matrix4();
-  const meubles = ['meuble-vin', 'vestiaire'].map((id) => {
+  const meubles = ['meuble-vin', 'vestiaire', 'servante'].map((id) => {
     const base = lots.find((m) => m.userData.action === id);
     if (!base) return null;
     return { id, base, boite: new T.Box3().setFromObject(base), detail: null, demande: false };
   }).filter(Boolean);
   function afficherDetails() {
-    const proche = etage === 3 && !atelier && camera.zoom > 95;
+    const proche = etage === 3 && camera.zoom > 95;
     if (proche) {
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     }
     for (const meuble of meubles) {
-      const montrer = proche && frustum.intersectsBox(meuble.boite);
+      const montrer = proche && meuble.base.visible && frustum.intersectsBox(meuble.boite);
       if (montrer && !meuble.demande) {
         meuble.demande = true;
         new GLTFLoader().load(
           new URL('./' + meuble.id + '.glb', import.meta.url).href,
           ({ scene: objet }) => {
-            meuble.boite.getCenter(objet.position);
+            if (meuble.id === 'servante') {
+              // Le pivot Fusion est à la verticale du centre du plateau.
+              objet.position.fromArray(parId.servante.positions[3]);
+              objet.rotation.y = rad(parId.servante.orientation);
+            } else meuble.boite.getCenter(objet.position);
             objet.position.y = meuble.boite.min.y;
             objet.traverse((m) => {
               if (!m.isMesh) return;
