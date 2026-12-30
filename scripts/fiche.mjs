@@ -2,6 +2,7 @@ import { icones, signature } from './identite.mjs';
 
 // Les huit fiches suivent le même ordre. Les photos et le texte restent accessibles sans JavaScript.
 const modeles = {
+  'meuble-vin': 'Modèle Fusion V6.3, avec les 94 bouteilles et leurs appuis.',
   solder: 'Reconstitution du Solder Pen d’après le dessin de conception.',
   taipei: 'Maquette de la tour d’après les hauteurs du rapport AM25. Façade simplifiée.',
   pendule: 'Suspension du pendule et amortisseurs. Proportions indicatives.',
@@ -19,9 +20,9 @@ export const echapper = (s) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 const e = echapper;
-const retour = `<a class="retour" href="../index.html#atelier">
+const retour = `<a class="retour" href="../index.html#maison">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
-      Retour à l’atelier</a>`;
+      Retour à la maison</a>`;
 
 function visuels(p) {
   function photo(m, i) {
@@ -103,11 +104,11 @@ export function fiche(p) {
   ${icones('../')}
   <link rel="stylesheet" href="../assets/portfolio/portfolio.css?v=cb2">
   <link rel="stylesheet" href="../assets/portfolio/medias.css?v=studio2">
-  <script defer src="../assets/portfolio/medias.js?v=rotation1"></script>
+  <script defer src="../assets/portfolio/medias.js?v=rotation2"></script>
 </head>
 <body>
   <header>
-    <a class="signature" href="../index.html#atelier" aria-label="Clément Balcon, accueil">
+    <a class="signature" href="../index.html#maison" aria-label="Clément Balcon, accueil">
       ${signature}
     </a>
     ${retour}

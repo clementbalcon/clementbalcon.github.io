@@ -4,6 +4,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const views = {
+  'meuble-vin': [-0.38, 0.27, -1],
   solder: [0.26, 0.39, 1],
   taipei: [0.45, 0.18, 1],
   pendule: [0.38, 0.29, 1],
@@ -13,6 +14,17 @@ const views = {
   cric: [-0.45, 0.47, 1],
   escalier: [0.9, 0.78, 1.16],
 };
+async function chargerModele(id) {
+  if (id === 'escalier') return makeSteps(T, true);
+  if (id === 'meuble-vin') {
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const url = new URL('../maison/meuble-vin.glb', import.meta.url);
+    const modele = await new GLTFLoader().loadAsync(url.href);
+    return modele.scene;
+  }
+  return buildModel(id);
+}
+
 async function init() {
   const id = location.hash.slice(1) || 'escalier';
   if (id === 'nerf') {
@@ -23,7 +35,8 @@ async function init() {
     camera = new T.PerspectiveCamera(32, 1, 0.005, 35);
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-  const object = id === 'escalier' ? makeSteps(T, true) : await buildModel(id);
+  const object = await chargerModele(id);
+  const tournant = id === 'solder' || id === 'meuble-vin';
   scene.add(object, new T.HemisphereLight(0xfffcf8, 0xb4b6c4, 1.55));
   const bounds = new T.Box3().setFromObject(object),
     center = bounds.getCenter(new T.Vector3());
@@ -35,7 +48,7 @@ async function init() {
     const sun = new T.DirectionalLight(color, intensity);
     sun.position.set(x, y, z);
     scene.add(sun);
-    if (x === -2 && id !== 'escalier' && id !== 'solder') {
+    if (x === -2 && id !== 'escalier' && !tournant) {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = T.PCFSoftShadowMap;
       sun.castShadow = true;
@@ -63,7 +76,7 @@ async function init() {
   document.body.append(canvas);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
-  controls.maxPolarAngle = Math.PI * (id === 'solder' ? 0.98 : 0.495);
+  controls.maxPolarAngle = Math.PI * (tournant ? 0.98 : 0.495);
   controls.target.copy(center);
   const draw = () => renderer.render(scene, camera);
   canvas.addEventListener(
@@ -81,18 +94,32 @@ async function init() {
     const point = new T.Vector3(),
       tan = Math.tan((camera.fov * Math.PI) / 360) * 0.84;
     let distance = 0;
-    object.traverse((m) => {
-      if (!m.isMesh || m.material.transparent) return;
-      const pos = m.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        point.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).sub(center);
-        distance = Math.max(
-          distance,
-          point.dot(direction) +
-            Math.max(Math.abs(point.dot(right)) / camera.aspect, Math.abs(point.dot(up))) / tan,
-        );
-      }
-    });
+    function cadrer() {
+      point.sub(center);
+      distance = Math.max(
+        distance,
+        point.dot(direction) +
+          Math.max(Math.abs(point.dot(right)) / camera.aspect, Math.abs(point.dot(up))) / tan,
+      );
+    }
+    if (id === 'meuble-vin') {
+      // La boîte globale tient compte de toutes les instances des bouteilles et des rails.
+      for (const x of [bounds.min.x, bounds.max.x])
+        for (const y of [bounds.min.y, bounds.max.y])
+          for (const z of [bounds.min.z, bounds.max.z]) {
+            point.set(x, y, z);
+            cadrer();
+          }
+    } else {
+      object.traverse((m) => {
+        if (!m.isMesh || m.material.transparent) return;
+        const pos = m.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          point.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+          cadrer();
+        }
+      });
+    }
     controls.maxDistance = distance * 2.7;
     controls.minDistance = 0.53;
     camera.position.copy(direction).multiplyScalar(distance).add(center);
@@ -102,7 +129,10 @@ async function init() {
   }
   function resize() {
     if (!innerWidth || !innerHeight) return;
-    camera.aspect = innerWidth / innerHeight;
+    // Réserver la rangée de commandes sur les petits écrans.
+    const bas = id === 'meuble-vin' && innerHeight < 460 ? 42 : 0;
+    camera.aspect = innerWidth / (innerHeight - bas);
+    if (id === 'meuble-vin') camera.setViewOffset(innerWidth, innerHeight - bas, 0, 0, innerWidth, innerHeight);
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
     reset();
@@ -111,8 +141,7 @@ async function init() {
   window.addEventListener('resize', resize);
   resize();
   document.querySelector('#wait').remove();
-  // Seul le stylo tourne spontanément. Les autres vues restent statiques.
-  if (id === 'solder') {
+  if (tournant) {
     const rotation = document.querySelector('#rotation');
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0,

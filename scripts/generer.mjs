@@ -1,13 +1,17 @@
-import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { favicon, icones, signature } from './identite.mjs';
 import { projects } from '../contenu/projets.mjs';
+import { projets as maison } from '../assets/maison/projets.js';
 import { objets, contact } from '../contenu/atelier.mjs';
 import { fiche, echapper as e } from './fiche.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const catalogue = new Map(projects.map((p) => [p.id, p]));
-const actifs = new Set(objets.map((o) => o.projet));
+const reperes = maison.filter((p) => p.url);
+const actifs = new Set(reperes.map((p) => p.id));
+if (actifs.size !== reperes.length || actifs.size !== projects.length)
+  throw Error('Vérifier les repères de la maison');
 if (catalogue.size !== projects.length || objets.some((o) => !catalogue.has(o.projet)))
   throw Error('Correspondance de projet incorrecte');
 for (const p of projects) {
@@ -18,6 +22,19 @@ for (const p of projects) {
       throw Error('Ressource introuvable : ' + chemin);
   }
 }
+// Les liens restent disponibles avant le chargement de la 3D et sans JavaScript.
+const sommaire = [];
+for (const [i, titre] of ['Maison et jardin', 'Combles', 'Rez-de-chaussée', 'Sous-sol'].entries()) {
+  const liens = reperes.filter((p) => +Object.keys(p.positions)[0] === i);
+  if (!liens.length) continue;
+  sommaire.push('<h3>' + e(titre) + '</h3>');
+  for (const p of liens)
+    sommaire.push(`<a href="${e(p.url)}">${e(p.titre)}${p.enCours ? '<small>En cours</small>' : ''}</a>`);
+}
+const page = readFileSync('index.html', 'utf8');
+if (!page.includes('<div id="liste">')) throw Error('Sommaire manquant');
+writeFileSync('index.html', page.replace(/<div id="liste">[\s\S]*?<\/div>/,
+  () => '<div id="liste">\n        ' + sommaire.join('\n        ') + '\n      </div>'));
 writeFileSync('favicon.svg', favicon);
 mkdirSync('projets', { recursive: true });
 for (const p of projects) writeFileSync(`projets/${p.id}.html`, fiche(p));
@@ -55,8 +72,9 @@ const liens = objets.map((o) => {
   return `<a class="objet${o.bureau ? '' : ' hors-photo'}" data-hotspot="${o.objet}" data-id="${p.id}" href="projets/${p.id}.html"${styles} aria-label="${e(p.name)}"><span>${e(p.name)}</span></a>`;
 });
 const aliases = Object.fromEntries([...projects.map((p) => [p.id, p.id]), ...Object.entries(anciens)]);
+// L’accueil maison est indépendant. Régénérer seulement la scène d’origine.
 writeFileSync(
-  'index.html',
+  'atelier-original.html',
   `<!doctype html>
 <!-- Accueil généré avec node scripts/generer.mjs. Les liens des objets sont dans contenu/atelier.mjs. -->
 <html lang="fr">
@@ -65,10 +83,11 @@ writeFileSync(
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1c1712">
   <title>Clément Balcon — L’atelier</title>
+  <meta name="robots" content="noindex">
   <meta name="description" content="Explorez l’atelier de Clément Balcon. Chaque objet ouvre un projet de mécanique, de robotique ou de développement.">
   <meta property="og:title" content="Clément Balcon — Du dessin à l’atelier">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="Un établi, ${projects.length} objets à explorer et autant de réalisations à découvrir.">
+  <meta property="og:description" content="Un établi, ${objets.length} objets à explorer et autant de réalisations à découvrir.">
   <meta property="og:url" content="https://clementbalcon.fr/">
   <meta property="og:image" content="https://clementbalcon.fr/og-atelier.jpg">
   <meta property="og:image:alt" content="L’atelier de Clément Balcon">
@@ -138,4 +157,4 @@ writeFileSync(
 </html>
 `,
 );
-console.log(`Accueil et ${projects.length} fiches générés.`);
+console.log(`Maison, atelier d’origine et ${projects.length} fiches générés.`);

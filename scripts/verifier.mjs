@@ -1,15 +1,16 @@
-// Contrôle hors ligne des fichiers à publier. Aucune dépendance externe.
+// Contrôle des fiches, de la maison et de l’atelier d’origine.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { projects } from '../contenu/projets.mjs';
+import { projets as maison } from '../assets/maison/projets.js';
 import { objets } from '../contenu/atelier.mjs';
 import { favicon, icones, rouge, signature } from './identite.mjs';
 import { fiche } from './fiche.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = (file) => readFileSync(file, 'utf8');
-const accueil = read('index.html');
+const accueil = read('atelier-original.html');
 assert(accueil.includes(icones()) && accueil.includes(signature));
 assert.equal(read('favicon.svg'), favicon);
 assert(read('assets/portfolio/portfolio.css').includes('--accent: ' + rouge + ';'), 'Accent des fiches');
@@ -27,7 +28,23 @@ const scene = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
 const noms = new Set(scene.nodes.map((node) => node.name));
 const escalier = read('assets/portfolio/escalier.js');
 assert.equal(new Set(objets.map((o) => o.objet)).size, objets.length, 'Objet en double');
-assert.equal(new Set(objets.map((o) => o.projet)).size, projects.length, 'Fiche sans objet');
+const entree = read('index.html');
+const reperes = maison.filter((p) => p.url);
+assert.deepEqual(new Set(reperes.map((r) => r.id)), new Set(projects.map((p) => p.id)));
+assert.equal(reperes.length, projects.length);
+assert(!entree.includes('noindex') && !entree.includes('brouillons/'));
+for (const p of reperes) {
+  assert.equal(p.url, 'projets/' + p.id + '.html');
+  assert(entree.includes('href="' + p.url + '"'));
+  assert(existsSync(p.url));
+}
+const points = JSON.parse(read('assets/maison/vues/points.json')).points;
+for (const [i, vue] of points.entries()) {
+  assert(existsSync('assets/maison/vues/' + i + '.png'));
+  for (const id of Object.keys(vue)) assert(maison.some((p) => p.id === id));
+}
+assert(points[3]['meuble-vin'] && points[6]['meuble-vin'] && !points[2]['meuble-vin']);
+assert(existsSync('assets/maison/maison.glb'));
 assert.equal((accueil.match(/data-hotspot=/g) || []).length, objets.length);
 for (const { objet, projet } of objets) {
   const name = 'obj_' + objet;
@@ -42,9 +59,11 @@ let images = 0,
   modeles = 0;
 for (const p of projects) {
   const page = read('projets/' + p.id + '.html');
+  assert(page.includes('https://clementbalcon.fr/projets/' + p.id + '.html') && !page.includes('noindex'));
   assert(page.includes(icones('../')) && page.includes(signature), 'Logo différent pour ' + p.id);
   assert.equal(page, fiche(p), 'Relancer node scripts/generer.mjs pour ' + p.id);
-  assert.equal((page.match(/class="retour"/g) || []).length, 2);
+  assert.equal((page.match(/class="retour" href="\.\.\/index\.html#maison"/g) || []).length, 2);
+  assert.equal((page.match(/Retour à la maison<\/a>/g) || []).length, 2);
   assert.deepEqual(
     [...page.matchAll(/<(h2|summary)>([^<]+)<\/\1>/g)].map(([, , titre]) => titre),
     ['Objectif', 'Réalisation', 'Résultat', 'Détails du projet'],
@@ -55,14 +74,14 @@ for (const p of projects) {
   assert.equal((page.match(/<img /g) || []).length, p.media.length + Number(p.id === 'escalier'));
   assert(!page.includes('Projet suivant') && !page.includes('Tous les projets'));
   const vues = [...page.matchAll(/data-model="([^"]+)"/g)];
-  const attendues = p.id === 'nerf' ? [] : p.id === 'taipei' ? [p.id, 'pendule'] : [p.id];
+  const attendues = ['nerf', 'maison', 'servante', 'vestiaire', 'skadis', 'visserie'].includes(p.id) ? [] : p.id === 'taipei' ? [p.id, 'pendule'] : [p.id];
   assert.deepEqual(
     vues.map(([, id]) => id),
     attendues,
     'Vues 3D de ' + p.id,
   );
   for (const [, id] of vues)
-    assert(read('assets/portfolio/vue.js').includes(id + ': ['), 'Vue 3D inconnue : ' + id);
+    assert(read('assets/portfolio/vue.js').includes((id.includes('-') ? "'" + id + "'" : id) + ': ['), 'Vue 3D inconnue : ' + id);
   modeles += vues.length;
   images += p.media.length;
   for (const [, file] of page.matchAll(/(?:href|src)="\.\.\/([^"#]+)(?:#[^"]*)?"/g)) {
@@ -70,7 +89,8 @@ for (const p of projects) {
     assert(existsSync(chemin), chemin + ' manquant');
   }
 }
+assert(existsSync('assets/maison/meuble-vin.glb'));
 assert(existsSync('training.html') && read('manifest.json').includes('training.html'));
 console.log(
-  `OK · ${objets.length} objets, ${projects.length} fiches, ${images} images et ${modeles} vues 3D. Liens locaux vérifiés.`,
+  `OK · Maison et ${projects.length} fiches, ${images} images et ${modeles} vues 3D. Liens locaux vérifiés.`,
 );

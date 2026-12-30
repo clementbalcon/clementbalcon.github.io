@@ -1,5 +1,5 @@
 // Ces clés correspondent aux noms « obj_… » dans l’atelier.
-// La maison aura son propre fichier de correspondance. Les fiches ne dépendent pas du décor.
+// La maison utilise assets/maison/projets.js. Les fiches ne dépendent pas du décor.
 // Les rectangles (x, y, largeur, hauteur en %) ne servent qu'aux deux images sans WebGL.
 export const objets = [
   { objet: 'nerf', projet: 'nerf', bureau: [43.75, 2.78, 26.56, 38], mobile: [28.89, 5.94, 44.44, 15.01] },
@@ -35,5 +35,5 @@ export const objets = [
 
 export const contact = {
   email: 'clement.balcon29@gmail.com',
-  linkedin: 'https://www.linkedin.com/in/cl%C3%A9ment-balcon',
+  linkedin: 'https://www.linkedin.com/in/clementbalcon/',
 };

@@ -1,5 +1,8 @@
 // Les chemins des médias et documents sont relatifs à la racine du site.
+import { enCours } from './en-cours.mjs';
+
 export const projects = [
+  ...enCours,
   {
     id: 'taipei',
     name: 'Taipei 101',

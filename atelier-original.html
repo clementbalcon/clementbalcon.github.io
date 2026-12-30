@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- Accueil généré avec node scripts/generer.mjs. Les liens des objets sont dans contenu/atelier.mjs. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1c1712">
+  <title>Clément Balcon — L’atelier</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Explorez l’atelier de Clément Balcon. Chaque objet ouvre un projet de mécanique, de robotique ou de développement.">
+  <meta property="og:title" content="Clément Balcon — Du dessin à l’atelier">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="Un établi, 8 objets à explorer et autant de réalisations à découvrir.">
+  <meta property="og:url" content="https://clementbalcon.fr/">
+  <meta property="og:image" content="https://clementbalcon.fr/og-atelier.jpg">
+  <meta property="og:image:alt" content="L’atelier de Clément Balcon">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon-32.png?v=cb1" type="image/png" sizes="32x32">
+  <link rel="icon" href="favicon.svg?v=cb1" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon-portfolio.png?v=cb1" sizes="180x180">
+  <link rel="stylesheet" href="assets/portfolio/atelier.css?v=cb1">
+  <script>
+    // Préserver les adresses /#solder, /#dossier-matra, etc. Les rubriques retirées reviennent à l’établi.
+    const anciennesFiches = {"maison":"maison","servante":"servante","skadis":"skadis","visserie":"visserie","meuble-vin":"meuble-vin","vestiaire":"vestiaire","taipei":"taipei","dashboard":"dashboard","robafis":"robafis","solder":"solder","cric":"cric","nerf":"nerf","training":"training","escalier":"escalier","am25":"taipei","tn06":"cric","matra":"solder","cardashboard":"dashboard"};
+    function ancienneAdresse() {
+      const key = location.hash.slice(1).replace(/^dossier-/, '');
+      if (Object.hasOwn(anciennesFiches, key)) {
+        location.replace('projets/' + anciennesFiches[key] + '.html');
+      } else if (key && key !== 'atelier' && key !== 'contact') {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    }
+    ancienneAdresse();
+    window.addEventListener('hashchange', ancienneAdresse);
+    document.documentElement.classList.add('atelier-loading');
+    const atelierTimeout = setTimeout(()=>document.documentElement.classList.remove('atelier-loading'), 10000);
+  </script>
+  <script type="importmap">
+    {"imports":{
+      "three":"./assets/portfolio/three/three.module.js",
+      "three/addons/controls/OrbitControls.js":"./assets/portfolio/three/OrbitControls.js",
+      "three/addons/loaders/GLTFLoader.js":"./assets/portfolio/three/GLTFLoader.js",
+      "three/addons/utils/BufferGeometryUtils.js":"./assets/portfolio/three/BufferGeometryUtils.js"
+    }}
+  </script>
+  <script defer src="assets/portfolio/accueil.js?v=atelier1"></script>
+  <script type="module" src="assets/portfolio/atelier.js?v=stylo1"></script>
+</head>
+<body>
+  <header>
+    <h1><svg viewBox="0 0 96 100" fill="#ef333b" aria-hidden="true"><path d="M46 0 0 24V81L46 100V70L33 65.5V78L13 69.75V33L33 22.5V36L46 30Z"/><path fill-rule="evenodd" d="M50 0 90 20.875 96 29V45L91 50.5 96 56V76L91 83.06 50 100ZM63 22.5V40L81 44.5 83 42V33L81 31ZM63 55.5V78L81 71.9 83 69.5V61.5L81 59Z"/></svg>Clément <i>Balcon</i></h1>
+    <button class="contact" popovertarget="coordonnees">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+      Contact
+    </button>
+    <div id="coordonnees" popover>
+      <button popovertarget="coordonnees" popovertargetaction="hide" aria-label="Fermer">×</button>
+      <h2>Me contacter</h2>
+      <a href="mailto:clement.balcon29@gmail.com">clement.balcon29@gmail.com</a>
+      <a href="https://www.linkedin.com/in/clementbalcon/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+  </header>
+  <main aria-label="L’atelier de Clément Balcon" aria-describedby="aide">
+    <div class="chargement" role="status">Ouverture de l’atelier…</div>
+    <div id="atelier3d-mount" hidden></div>
+    <div class="scene">
+      <picture>
+        <source media="(max-width:740px) and (orientation:portrait)" srcset="assets/atelier/scene-mobile.webp">
+        <img src="assets/atelier/scene-desktop.webp" alt="Un établi de mécanique. Chaque objet ouvre sa fiche projet.">
+      </picture>
+      <a class="objet" data-hotspot="nerf" data-id="nerf" href="projets/nerf.html" style="--x:43.75%;--y:2.78%;--w:26.56%;--h:38%;--mx:28.89%;--my:5.94%;--mw:44.44%;--mh:15.01%" aria-label="Nerf Raider CS-35"><span>Nerf Raider CS-35</span></a>
+      <a class="objet" data-hotspot="am25" data-id="taipei" href="projets/taipei.html" style="--x:71.25%;--y:6.11%;--w:9.69%;--h:41.67%;--mx:76.67%;--my:6.57%;--mw:16.11%;--mh:21.89%" aria-label="Taipei 101"><span>Taipei 101</span></a>
+      <a class="objet" data-hotspot="tn06" data-id="cric" href="projets/cric.html" style="--x:0%;--y:33.33%;--w:28.75%;--h:31.67%;--mx:0%;--my:78.49%;--mw:39.44%;--mh:21.51%" aria-label="Cric hydraulique"><span>Cric hydraulique</span></a>
+      <a class="objet" data-hotspot="robafis" data-id="robafis" href="projets/robafis.html" style="--x:28%;--y:29%;--w:30%;--h:45%;--mx:13.89%;--my:21.89%;--mw:63%;--mh:30.02%" aria-label="RobAFIS"><span>RobAFIS</span></a>
+      <a class="objet" data-hotspot="cardashboard" data-id="dashboard" href="projets/dashboard.html" style="--x:80.94%;--y:35.56%;--w:15.94%;--h:25%;--mx:78.89%;--my:36.59%;--mw:21.11%;--mh:11.88%" aria-label="CarDashboard"><span>CarDashboard</span></a>
+      <a class="objet" data-hotspot="matra" data-id="solder" href="projets/solder.html" style="--x:6.25%;--y:76.67%;--w:31.56%;--h:10.56%;--mx:2.78%;--my:55.66%;--mw:52.22%;--mh:7.19%" aria-label="Solder Pen"><span>Solder Pen</span></a>
+      <a class="objet" data-hotspot="training" data-id="training" href="projets/training.html" style="--x:64.38%;--y:68.33%;--w:35.62%;--h:21.11%;--mx:52.78%;--my:62.23%;--mw:47.22%;--mh:15.01%" aria-label="Training Tracker"><span>Training Tracker</span></a>
+      <a class="objet hors-photo" data-hotspot="escalier" data-id="escalier" href="projets/escalier.html" aria-label="Escalier inox"><span>Escalier inox</span></a>
+    </div>
+    <div id="atelier-tag" aria-hidden="true"></div>
+  </main>
+  <footer>
+    <p id="aide"><span>Sélectionnez un objet pour découvrir son projet.</span><span class="gestes">Glissez pour tourner · <span class="souris">Molette pour zoomer</span><span class="tactile">Pincez pour zoomer</span></span></p>
+    <button id="recentre" aria-label="Recentrer la vue" title="Recentrer la vue" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5M16 4h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3.5"/></svg>
+    </button>
+  </footer>
+</body>
+</html>
