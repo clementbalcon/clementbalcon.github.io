@@ -108,7 +108,7 @@ export async function scene3D(zone, ui) {
     });
   }
   const [modele, stylo, robot, tour] = await Promise.all([
-    fetch(new URL('./maison.glb?v=palissade5', import.meta.url))
+    fetch(new URL('./maison.glb?v=palissade6', import.meta.url))
       .then((r) => r.arrayBuffer())
       .then((buf) => new GLTFLoader().parseAsync(buf, '')),
     buildModel('solder', true),
