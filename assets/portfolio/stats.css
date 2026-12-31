@@ -1,0 +1,226 @@
+body {
+  max-width: 1410px;
+  padding-bottom: 48px;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, caption {
+  font: 470 clamp(42px, 5vw, 72px)/1.07 News, Georgia, serif;
+  letter-spacing: -.045em;
+}
+h2, caption {
+  font-size: 30px;
+  text-align: left;
+}
+button {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+}
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+#quitter, #actualiser, .ligne p, .note, #etat, #info {
+  color: var(--sub);
+}
+#quitter:hover, #actualiser:hover {
+  color: var(--ink);
+}
+#entree {
+  max-width: 420px;
+  margin: clamp(44px, 14vh, 160px) auto;
+}
+#entree h1 {
+  font-size: clamp(33px, 8vw, 46px);
+  margin: 12px 0;
+}
+#etat:empty, #info:empty {
+  display: none;
+}
+#etat.erreur, #info.erreur {
+  color: #ff9695;
+}
+form {
+  display: grid;
+  gap: 20px;
+  margin-top: 32px;
+}
+label { color: var(--body) }
+form input, form button {
+  display: block;
+  width: 100%;
+  border-radius: 7px;
+  font: inherit;
+  margin-top: 6px;
+  padding: 12px 15px;
+}
+form input {
+  border: 1px solid #57534b;
+  background: #242321;
+  color: var(--ink);
+}
+form button {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 580;
+}
+form button:hover { background: white }
+#tableau { margin-top: clamp(30px, 5vh, 68px) }
+.ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.plage {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: #292825;
+}
+.plage button {
+  padding: 0 clamp(10px, 1.4vw, 22px);
+  border-radius: 7px;
+  color: var(--body);
+}
+.plage button:hover { color: white }
+.plage [aria-pressed=true] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.plage [aria-pressed=true]:hover { color: var(--bg) }
+#actualiser, #jour, #jour span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+#info, .note {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.note { font-size: 14px }
+dl, .classements {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 4vw, 70px);
+}
+dl {
+  margin: 14px 0 32px;
+  padding: 26px 0;
+  border-block: 1px solid var(--rule);
+}
+dt { color: var(--body) }
+dd {
+  margin: 6px 0 0;
+  font-size: clamp(32px, 4.1vw, 56px);
+  letter-spacing: -.045em;
+  font-weight: 510;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+#tendance { margin: 38px 0 }
+#jour { gap: 18px }
+#jour span { color: var(--ink) }
+#jour span::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+#jour span:last-child::before { background: var(--body) }
+#graphique {
+  position: relative;
+  margin: 22px 0 68px;
+  --barre: min(45%, 22px);
+}
+#barres {
+  display: flex;
+  height: clamp(135px, 21vh, 235px);
+  border-bottom: 1px solid var(--rule);
+  background: linear-gradient(var(--rule) 1px, transparent 1px) 0 0/100% 25%;
+}
+#barres > div {
+  position: relative;
+  flex: 1;
+  display: flex;
+  gap: 1px;
+  align-items: end;
+  justify-content: center;
+  opacity: .65;
+}
+#barres .actif {
+  background-color: #ffffff0a;
+  opacity: 1;
+}
+#barres i {
+  width: var(--barre);
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+  height: var(--visites);
+}
+#barres i + i {
+  background: var(--body);
+  height: var(--vues);
+}
+#barres span {
+  position: absolute;
+  top: calc(100% + 8px);
+  font-size: 14px;
+  white-space: nowrap;
+}
+#curseur {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: crosshair;
+}
+#graphique:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  align-self: start;
+  font-size: 15px;
+}
+caption { margin-bottom: 12px }
+th {
+  font-size: 14px;
+  color: var(--sub);
+  font-weight: 450;
+}
+th, td {
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  padding: 11px 0;
+}
+th:first-child, td:first-child {
+  text-align: left;
+  padding-right: 14px;
+  overflow-wrap: anywhere;
+}
+td:first-child {
+  background: linear-gradient(var(--accent),var(--accent)) no-repeat left bottom / var(--part) 2px;
+}
+@media (max-width: 880px) {
+  .classements { grid-template-columns: 1fr 1fr }
+  table:first-child { grid-column: 1 / -1 }
+}
+@media (max-width: 620px) {
+  .plage { width: 100% }
+  .plage button { flex: 1; padding: 0 4px }
+  .ligne + .ligne { margin-top: 10px; font-size: 14px }
+  .ligne, #jour { gap: 9px }
+  #jour, #barres span, #actualiser { font-size: 13px }
+  dl { gap: 9px; font-size: 14px }
+  dl > div { display: flex; flex-direction: column; justify-content: space-between }
+  dd { font-size: clamp(22px, 6vw, 34px) }
+  .classements { grid-template-columns: 1fr; gap: 32px }
+}

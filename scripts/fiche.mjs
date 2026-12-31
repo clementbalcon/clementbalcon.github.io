@@ -107,6 +107,7 @@ export function fiche(p) {
   <link rel="stylesheet" href="../assets/portfolio/portfolio.css?v=cb2">
   <link rel="stylesheet" href="../assets/portfolio/medias.css?v=studio2">
   <script defer src="../assets/portfolio/medias.js?v=rotation4"></script>
+  <script type="module" src="../assets/portfolio/audience.js"></script>
 </head>
 <body>
   <header>

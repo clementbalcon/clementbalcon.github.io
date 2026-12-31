@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191816">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://mpnekbhlprupqydjobjt.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Audience du portfolio — Clément Balcon</title>
+  <link rel="icon" href="favicon.svg?v=cb1" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/portfolio/portfolio.css?v=cb2">
+  <link rel="stylesheet" href="assets/portfolio/stats.css">
+  <script type="module" src="assets/portfolio/stats.js"></script>
+</head>
+<body>
+  <header>
+    <a class="signature" href="./" aria-label="Clément Balcon, accueil">
+      <svg viewBox="0 0 96 100" fill="#ef333b" aria-hidden="true"><path d="M46 0 0 24V81L46 100V70L33 65.5V78L13 69.75V33L33 22.5V36L46 30Z"/><path fill-rule="evenodd" d="M50 0 90 20.875 96 29V45L91 50.5 96 56V76L91 83.06 50 100ZM63 22.5V40L81 44.5 83 42V33L81 31ZM63 55.5V78L81 71.9 83 69.5V61.5L81 59Z"/></svg>Clément <i>Balcon</i>
+    </a>
+    <button id="quitter" hidden>Déconnexion</button>
+  </header>
+  <main>
+    <div id="entree">
+      <p class="meta">Espace privé</p>
+      <h1>Audience du portfolio</h1>
+      <p id="etat" role="status"></p>
+      <noscript>Active JavaScript pour accéder aux statistiques.</noscript>
+      <form method="post" id="connexion" hidden>
+        <label>Adresse e-mail
+          <input required type="email" name="email" autocomplete="username" autocapitalize="off">
+        </label>
+        <label>Mot de passe
+          <input required type="password" name="password" autocomplete="current-password">
+        </label>
+        <button type="submit">Se connecter</button>
+      </form>
+    </div>
+    <section id="tableau" aria-label="Audience" hidden>
+      <div class="ligne">
+        <h1>Audience</h1>
+        <div class="plage" role="group" aria-label="Période">
+          <button data-jours="1" aria-pressed="false">Aujourd’hui</button>
+          <button data-jours="7" aria-pressed="true">7 jours</button>
+          <button data-jours="30" aria-pressed="false">30 jours</button>
+        </div>
+      </div>
+      <div class="ligne">
+        <p id="periode"></p>
+        <button id="actualiser">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></svg>
+          Actualiser
+        </button>
+      </div>
+      <p id="info" role="status"></p>
+      <div id="contenu" hidden>
+        <dl>
+          <div><dt>Visites</dt><dd id="visites"></dd></div>
+          <div><dt>Pages vues</dt><dd id="vues"></dd></div>
+          <div><dt>Pays identifiés</dt><dd id="nb-pays"></dd></div>
+        </dl>
+        <figure id="tendance">
+          <figcaption class="ligne">
+            <h2>Par jour</h2>
+            <p id="jour"></p>
+          </figcaption>
+          <div id="graphique">
+            <div id="barres" aria-hidden="true"></div>
+            <input id="curseur" type="range" min="0" aria-label="Consulter le détail par jour">
+          </div>
+        </figure>
+        <div class="classements">
+          <table>
+            <caption>Pages</caption>
+            <thead><tr><th>Page consultée</th><th>Vues</th></tr></thead>
+            <tbody id="pages"></tbody>
+          </table>
+          <table>
+            <caption>Pays</caption>
+            <thead><tr><th>Pays estimé</th><th>Visites</th></tr></thead>
+            <tbody id="pays"></tbody>
+          </table>
+          <table>
+            <caption>Provenance</caption>
+            <thead><tr><th>Site d’origine</th><th>Visites</th></tr></thead>
+            <tbody id="sources"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="note">Les visites sont comptées par onglet. Après 30 minutes sans activité, la prochaine page vue marque une nouvelle visite. Une même personne peut donc compter plusieurs fois. Le pays est approximatif. Les journées suivent l’heure de Paris.</p>
+    </section>
+  </main>
+</body>
+</html>

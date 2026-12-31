@@ -392,6 +392,27 @@ aside a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+#audience {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: #d3cdc5;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#audience summary,
+#audience label {
+  cursor: pointer;
+}
+#audience label {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--fg);
+}
+#audience input {
+  accent-color: var(--red);
+}
 #liste h3 {
   margin: 18px 0 3px;
   padding-top: 13px;

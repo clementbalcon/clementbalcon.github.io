@@ -36,6 +36,16 @@ Le générateur renouvelle le sommaire de `index.html`, les quatorze fiches de `
 
 Le modèle de la visite est `assets/maison/maison.glb`. Les fiches et les vues rapprochées de la maison utilisent les mêmes modèles détaillés, `assets/maison/meuble-vin.glb` et `assets/maison/vestiaire.glb`. Les douze pivots du vestiaire sont numérotés de 0 à 11. Les pièces répétées du meuble à vin utilisent l’extension glTF `EXT_mesh_gpu_instancing`. Pour une mise à jour, vérifier le cadrage et les images de secours. Les fichiers de conception et les sauvegardes restent hors du dépôt.
 
+## Mesure d’audience
+
+La page `/stats.html` affiche les visites, les pages vues, les pays estimés et les sources sur 1, 7 ou 30 jours, à l’heure de Paris. Supabase vérifie les droits de lecture du compte connecté. La session du tableau de bord se termine à la fermeture de l’onglet. La déconnexion ne ferme pas la session de Training.
+
+Le module `assets/portfolio/audience.js` compte l’accueil, les fiches et l’atelier d’origine sur le domaine public. Les aperçus locaux, les pages de redirection, la visionneuse intégrée, l’application Training et la page des statistiques sont exclus. Un nouvel onglet ou 30 minutes sans page vue peuvent faire compter une même personne plusieurs fois. Les bloqueurs et les préférences de confidentialité peuvent réduire les totaux.
+
+Le menu Contact permet de refuser la mesure sur ce navigateur. Les signaux de confidentialité GPC et DNT sont également respectés. Le portfolio ne transmet ni paramètres d’URL ni identifiant de visiteur aux compteurs. Les statistiques sont agrégées par jour, séparément par page, pays et source. Le pays peut manquer. Les requêtes techniques sont traitées par les hébergeurs.
+
+Pour ajouter une fiche, mettre aussi à jour la liste des chemins acceptés par la fonction Supabase `portfolio_vue`. Ne placer ici que la clé publiable. Le client de connexion local est fourni par `@supabase/auth-js` 2.121.0, compilé en module ES pour le navigateur.
+
 ## Points à préserver
 
 - Les liens partagés comme `/#solder`, `/#dossier-matra` et `/matra.html` renvoient à la même fiche `/projets/solder.html`.

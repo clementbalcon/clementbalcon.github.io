@@ -17,7 +17,7 @@
     <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="favicon.svg" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon-portfolio.png" />
-    <link rel="stylesheet" href="assets/maison/maison.css" />
+    <link rel="stylesheet" href="assets/maison/maison.css?v=audience1" />
     <script type="importmap">
       {
         "imports": {
@@ -29,6 +29,7 @@
       }
     </script>
     <script type="module" src="assets/maison/maison.js?v=cloison1"></script>
+    <script type="module" src="assets/portfolio/audience.js"></script>
   </head>
   <body>
     <main>
@@ -168,6 +169,14 @@
       <a href="https://www.linkedin.com/in/clementbalcon/" target="_blank" rel="noopener"
         >LinkedIn ↗</a
       >
+      <details id="audience">
+        <summary>Mesure d’audience</summary>
+        <p>Pour comprendre la fréquentation de mon portfolio, je compte les visites et les pages vues.
+          Supabase regroupe les résultats par jour, avec le pays estimé et le site d’origine quand ils sont connus.</p>
+        <p>Seule l’heure de la dernière page vue reste dans cet onglet pour regrouper les vues pendant 30 minutes.
+          Les compteurs des 30 derniers jours ne contiennent ni adresse IP ni identifiant personnel.</p>
+        <label><input id="refus-audience" type="checkbox" /> Exclure mes visites sur ce navigateur</label>
+      </details>
     </aside>
     <noscript>
       <style>

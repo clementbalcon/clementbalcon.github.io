@@ -29,6 +29,13 @@ const noms = new Set(scene.nodes.map((node) => node.name));
 const escalier = read('assets/portfolio/escalier.js');
 assert.equal(new Set(objets.map((o) => o.objet)).size, objets.length, 'Objet en double');
 const entree = read('index.html');
+for (const page of [entree, accueil, ...projects.map(p => read('projets/' + p.id + '.html'))])
+  assert.equal((page.match(/src="(?:\.\.\/)?assets\/portfolio\/audience\.js"/g) || []).length, 1, 'Compteur de visites');
+for (const fichier of ['training.html', 'stats.html', 'assets/portfolio/vue.html', 'atelier.html', 'matra.html'])
+  assert(!read(fichier).includes('audience.js'), 'Page exclue des compteurs : ' + fichier);
+for (const module of ['audience', 'supabase-public', 'supabase-auth', 'stats', 'acces-stats'])
+  assert(existsSync('assets/portfolio/' + module + '.js'));
+assert(read('stats.html').includes('noindex') && entree.includes('id="refus-audience"'));
 const reperes = maison.filter((p) => p.url);
 assert.deepEqual(new Set(reperes.map((r) => r.id)), new Set(projects.map((p) => p.id)));
 assert.equal(reperes.length, projects.length);
